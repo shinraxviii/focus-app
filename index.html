@@ -3467,6 +3467,9 @@
   .wow-attr span { color: var(--text-muted); }
   .wow-attr b { font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
   .wow-spark svg { width: 100%; height: 48px; display: block; }
+  .wow-spark-plot { position: relative; margin: 0 10px; }
+  .wow-spark-lv { position: absolute; transform: translate(-50%, -50%); box-sizing: border-box; min-width: 18px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--border); color: var(--text); font-size: 9px; line-height: 14px; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .wow-spark-lv.now { border-color: var(--text-muted); font-weight: 600; }
   .wow-spark-cap { font-size: 9px; color: var(--text-muted); letter-spacing: 0.04em; }
   .wow-details { grid-column: 1 / -1; margin-top: 10px; font-size: 11px; color: var(--text-muted); }
   .wow-details summary { cursor: pointer; letter-spacing: 0.06em; text-transform: uppercase; font-size: 9px; padding: 4px 0; }
@@ -12852,14 +12855,28 @@ onAuthStateChanged(auth, user => {
     const pts = arr.slice(-60);
     const t0 = new Date(pts[0][0]).getTime(), t1 = Math.max(new Date(today()).getTime(), t0 + 864e5);
     const lv = pts.map(p => p[1]), lo = Math.min.apply(null, lv), hi = Math.max.apply(null, lv);
-    const W = 600, H = 48, pad = 4;
+    // padY leaves room for the level bubbles at the top and bottom of the plot.
+    const W = 600, H = 48, pad = 4, padY = 10;
     const x = d => pad + (new Date(d).getTime() - t0) / (t1 - t0) * (W - 2 * pad);
-    const y = l => H - pad - (hi === lo ? 0.5 : (l - lo) / (hi - lo)) * (H - 2 * pad);
+    const y = l => H - padY - (hi === lo ? 0.5 : (l - lo) / (hi - lo)) * (H - 2 * padY);
     let dpath = 'M' + x(pts[0][0]).toFixed(1) + ' ' + y(pts[0][1]).toFixed(1);
     for (let i = 1; i < pts.length; i++) dpath += ' H' + x(pts[i][0]).toFixed(1) + ' V' + y(pts[i][1]).toFixed(1);
     dpath += ' H' + (W - pad);
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-label="Level history">'
-      + '<path d="' + dpath + '" fill="none" stroke="var(--text-muted)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>'
+    // Level bubbles: one per level change, placed at the corner where the step
+    // lands. The SVG stretches (preserveAspectRatio none), so bubbles are HTML
+    // positioned by percentage to stay round. When two land closer than MIN_GAP
+    // the later one wins, so the current level is always labelled.
+    const MIN_GAP = 7;
+    const marks = [];
+    for (let i = 0; i < pts.length; i++) {
+      if (i > 0 && pts[i][1] === pts[i - 1][1]) continue;
+      const m = { lv: pts[i][1], d: pts[i][0], xp: x(pts[i][0]) / W * 100, yp: y(pts[i][1]) / H * 100 };
+      if (marks.length && m.xp - marks[marks.length - 1].xp < MIN_GAP) marks.pop();
+      marks.push(m);
+    }
+    const bubbles = marks.map((m, i) => '<span class="wow-spark-lv' + (i === marks.length - 1 ? ' now' : '') + '" style="left:' + m.xp.toFixed(2) + '%;top:' + m.yp.toFixed(2) + '%" title="Level ' + esc(m.lv) + ' on ' + esc(m.d) + '">' + esc(m.lv) + '</span>').join('');
+    return '<div class="wow-spark-plot"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-label="Level history">'
+      + '<path d="' + dpath + '" fill="none" stroke="var(--text-muted)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>' + bubbles + '</div>'
       + '<div class="wow-spark-cap">Level ' + lo + ' to ' + hi + ' since ' + esc(pts[0][0]) + '</div>';
   }
 
