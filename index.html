@@ -3546,6 +3546,54 @@
   .wow-up.UP .wow-dot { box-shadow: 0 0 0 3px rgba(46, 213, 115, 0.18); }
   .wow-up-meta { font-size: 11px; color: var(--text-muted); margin-top: 6px; line-height: 1.5; }
   .wow-news-src { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  /* Race + weekly recap. Series colours are validated categorical steps per theme. */
+  #subtab-wow { --race-1: #338ced; --race-2: #e76624; --race-3: #00a888; --race-4: #d28e05; --race-5: #e24d8b; --race-6: #0aac23; --race-7: #9887ef; --race-8: #eb6263; }
+  html.light #subtab-wow { --race-1: #257de0; --race-2: #f47230; --race-3: #00b894; --race-4: #f2a600; --race-5: #ee7fac; --race-6: #008a17; --race-7: #6a4ce2; --race-8: #ec4647; }
+  .wow-seg { display: inline-flex; background: var(--surface2); border-radius: 6px; padding: 2px; gap: 2px; }
+  .wow-seg button { background: none; border: 0; color: var(--text-muted); font: inherit; font-size: 10px; letter-spacing: 0.04em; padding: 4px 9px; border-radius: 4px; cursor: pointer; }
+  .wow-seg button.on { background: var(--surface); color: var(--text); }
+  .wow-race-ctrl { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .wow-race-key { font-size: 9px; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; }
+  .wow-race-key-gem { width: 7px; height: 7px; background: #a335ee; transform: rotate(45deg); display: inline-block; }
+  .wow-race-key-mile { font-style: normal; font-size: 8px; color: var(--text); border: 1.5px solid var(--text-muted); border-radius: 50%; width: 15px; height: 15px; display: inline-flex; align-items: center; justify-content: center; margin-left: 6px; }
+  .wow-race-chart { position: relative; height: 220px; }
+  .wow-race-chart svg { display: block; font-family: inherit; }
+  .wow-race-grid { stroke: var(--border); stroke-width: 1; }
+  .wow-race-axis { fill: var(--text-muted); font-size: 9px; font-variant-numeric: tabular-nums; }
+  .wow-race-line { stroke-width: 2; stroke-linejoin: round; }
+  .wow-race-end { stroke: var(--surface); stroke-width: 2; }
+  .wow-race-gem { fill: #a335ee; stroke: var(--surface); stroke-width: 2; }
+  .wow-race-mile circle { fill: var(--surface); stroke-width: 1.5; }
+  .wow-race-mile text { fill: var(--text); font-size: 8px; font-variant-numeric: tabular-nums; }
+  .wow-race-lbl { fill: var(--text); font-size: 10px; }
+  .wow-race-lbl-v { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .wow-race-guide { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 2 3; }
+  .wow-race-tip { position: absolute; display: none; pointer-events: none; z-index: 3; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: 10px; color: var(--text); white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,0.25); }
+  .wow-race-tip.show { display: block; }
+  .wow-race-tip-h { color: var(--text-muted); font-size: 9px; margin-bottom: 4px; }
+  .wow-race-tip-r { display: flex; justify-content: space-between; gap: 14px; line-height: 1.6; }
+  .wow-race-tip-r b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .wow-race-tip-g { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--border); color: var(--text-muted); line-height: 1.5; }
+  .wow-sw { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  .wow-stand { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 12px; }
+  .wow-stand th { font-weight: 400; font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--border); }
+  .wow-stand td { padding: 5px 6px; text-align: right; color: var(--text); font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--border); }
+  .wow-stand th:nth-child(-n+2), .wow-stand td:nth-child(-n+2) { text-align: left; }
+  .wow-stand td:first-child { color: var(--text-muted); width: 18px; }
+  .wow-awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+  .wow-award { background: var(--surface2); border-radius: 8px; padding: 9px 11px; }
+  .wow-award-t { font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+  .wow-award-w { font-size: 13px; color: var(--text); margin-top: 4px; }
+  .wow-award-d { font-size: 11px; color: var(--text); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .wow-award-b { font-size: 9px; color: var(--text-muted); margin-top: 3px; }
+  .wow-amp { color: var(--text-muted); }
+  .wow-award-w.tie { font-size: 11px; line-height: 1.6; }
+  .wow-award-tie { display: block; font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .wow-changes-h { margin-top: 14px; }
+  .wow-changes { font-size: 11px; }
+  .wow-change { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--border); color: var(--text-muted); }
+  .wow-change > span:first-child { color: var(--text); }
+  .wow-recap-foot { font-size: 9px; color: var(--text-muted); margin-top: 10px; }
   @media (max-width: 599px) {
     .wow-setup { grid-template-columns: 1fr; }
     .wow-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -3558,6 +3606,9 @@
     .wow-guild-row { grid-template-columns: minmax(0, 1fr) 44px 58px; }
     .wow-guild-row .wow-row-rank { display: none; }
     .wow-guild-row .wow-row-pace { min-width: 0; }
+    .wow-change { grid-template-columns: 1fr; gap: 2px; }
+    .wow-awards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #wow-recap-card .digest-card-header { flex-wrap: wrap; gap: 8px; }
     .wow-ago { display: none; }
     .wow-rank-sm { display: inline; margin-left: 0; }
     .wow-guild-row .wow-row-name small { display: block; margin: 1px 0 0; overflow: hidden; text-overflow: ellipsis; }
@@ -4161,6 +4212,31 @@ onAuthStateChanged(auth, user => {
           <input class="reddit-sub-input" id="wow-add-input" placeholder="+ Add a guild member (Name Surname)" autocomplete="off">
         </form>
       </details>
+    </div>
+
+    <div class="digest-card full-width" id="wow-race-card">
+      <div class="digest-card-header">
+        <span class="digest-card-title">Race</span>
+        <span class="wow-header-right">
+          <span class="wow-seg" id="wow-race-range"><button type="button" data-r="30">30d</button><button type="button" data-r="90">90d</button><button type="button" data-r="0">All</button></span>
+        </span>
+      </div>
+      <div class="wow-race-ctrl"><span class="wow-seg" id="wow-race-metric"><button type="button" data-m="level">Level</button><button type="button" data-m="ilvl">Item level</button><button type="button" data-m="ap">Achievements</button></span>
+        <span class="wow-race-key"><i class="wow-race-key-gem"></i>new epic <i class="wow-race-key-mile">10</i>every 10 levels</span></div>
+      <div class="wow-race-chart" id="wow-race-chart"></div>
+      <div id="wow-race-table"></div>
+    </div>
+
+    <div class="digest-card full-width" id="wow-recap-card">
+      <div class="digest-card-header">
+        <span class="digest-card-title">Weekly recap</span>
+        <span class="wow-header-right">
+          <span class="digest-card-updated" id="wow-recap-updated"></span>
+          <span class="wow-seg" id="wow-recap-week"><button type="button" data-w="0">This week</button><button type="button" data-w="1">Last week</button></span>
+          <button class="wow-icon-btn" id="wow-recap-copy" type="button" title="Copy the recap as text for Discord or a group chat">Copy</button>
+        </span>
+      </div>
+      <div id="wow-recap"><span class="digest-loading">Loading...</span></div>
     </div>
 
     <div class="digest-card" id="wow-guild-card">
@@ -12753,7 +12829,7 @@ onAuthStateChanged(auth, user => {
 
   // WoW: Forever characters have a surname and no visible realm.
   const DEFAULT_MAIN = { name: 'Kompressor', surname: 'Xo', realm: '' };
-  const blank = () => ({ main: Object.assign({}, DEFAULT_MAIN), tracked: [], autoGuild: false, snaps: {}, updatedAt: 0 });
+  const blank = () => ({ main: Object.assign({}, DEFAULT_MAIN), tracked: [], autoGuild: false, snaps: {}, gear: {}, gearLog: {}, updatedAt: 0 });
   let state = blank();
   try { state = Object.assign(blank(), JSON.parse(localStorage.getItem(LS_KEY) || '{}')); } catch (e) {}
   // A main entered before the Forever surname was known (or with a realm type like "PvP" as the realm).
@@ -12803,8 +12879,10 @@ onAuthStateChanged(auth, user => {
       fixMain();
     }
     state.snaps = snaps;
+    state.gear = mergeGear(state.gear, cloud.gear);
+    state.gearLog = mergeGearLog(state.gearLog, cloud.gearLog);
     save(false);
-    if (settingsChanged || !loaded) loadAll();
+    if (settingsChanged || !loaded) loadAll(); else renderBoards();
   };
 
   // Record a snapshot only when something changed, so a long history stays small.
@@ -12813,7 +12891,7 @@ onAuthStateChanged(auth, user => {
     const k = keyOf(c), arr = state.snaps[k] || (state.snaps[k] = []);
     const last = arr[arr.length - 1];
     const d = today();
-    if (last && last[1] === level && (ilvl == null || last[2] === ilvl)) return;
+    if (last && last[1] === level && (ilvl == null || last[2] === ilvl) && (ap == null || last[3] === ap)) return;
     const entry = [d, level, ilvl != null ? ilvl : (last ? last[2] : null), ap != null ? ap : (last ? last[3] : null)];
     if (last && last[0] === d) arr[arr.length - 1] = entry; else arr.push(entry);
     if (arr.length > SNAP_CAP) arr.splice(0, arr.length - SNAP_CAP);
@@ -13002,7 +13080,9 @@ onAuthStateChanged(auth, user => {
       if (!state.main.realm && d.realmSlug) { state.main.realm = d.realmSlug; }
       charCache[keyOf(state.main)] = d;
       snap(state.main, d.level, d.itemLevel, d.achievementPoints);
+      recordGear(state.main, d);
       save(false);
+      renderBoards();
       renderMain(d);
       $('wow-chars-updated').textContent = asOfNow();
       return d;
@@ -13053,7 +13133,7 @@ onAuthStateChanged(auth, user => {
     el.querySelectorAll('.wow-x').forEach(b => b.addEventListener('click', e => {
       e.stopPropagation();
       state.tracked = state.tracked.filter(t => keyOf(t) !== b.dataset.key);
-      save(true); renderTracked(); renderGuild();
+      save(true); renderTracked(); renderGuild(); renderBoards();
     }));
   }
 
@@ -13081,11 +13161,13 @@ onAuthStateChanged(auth, user => {
         const d = await api(memberReq(c));
         charCache[keyOf(c)] = d;
         snap(c, d.level, d.itemLevel, d.achievementPoints);
+        recordGear(c, d);
       } catch (e) { charCache[keyOf(c)] = { name: c.name, error: true }; }
     }));
     if (state.autoGuild && guildRoster) for (const m of guildRoster.members) if (!state.tracked.some(t => same(t, m))) snap({ name: m.name, surname: m.surname, realm: m.realmSlug }, m.level, null, null);
     save(false);
     renderTracked();
+    renderBoards();
   }
 
   // ── Guild ──
@@ -13203,6 +13285,304 @@ onAuthStateChanged(auth, user => {
     await loadGuild(d);
     loadTracked();
   }
+
+  // ── Gear history ──
+  // Keeps each hand-tracked character's last-seen gear and a log of pieces that
+  // were new since the previous look. A piece counts as new only when its name
+  // was nowhere in the old set, so swapping rings between slots is not an upgrade.
+  // The first look at a character sets the baseline and logs nothing.
+  const GEAR_LOG_CAP = 80;
+  const isEpic = q => q === 'EPIC' || q === 'LEGENDARY';
+  function recordGear(c, d) {
+    const gear = gearOf(d);
+    if (!gear.length) return;
+    const k = keyOf(c), prev = state.gear[k], date = today();
+    const now = {};
+    for (const g of gear) now[g.slot] = [g.name, g.itemLevel || null, g.quality || ''];
+    if (prev && prev.items) {
+      const oldNames = new Set(Object.values(prev.items).map(v => v[0]));
+      const log = state.gearLog[k] || (state.gearLog[k] = []);
+      for (const [slot, v] of Object.entries(now)) {
+        if (oldNames.has(v[0])) continue;
+        const was = prev.items[slot];
+        log.push([date, slot, v[0], v[1], v[2], was ? was[1] : null, was ? was[0] : null]);
+      }
+      if (log.length > GEAR_LOG_CAP) log.splice(0, log.length - GEAR_LOG_CAP);
+    }
+    state.gear[k] = { date, items: now };
+  }
+  function mergeGear(a, b) {
+    const out = Object.assign({}, a);
+    for (const [k, v] of Object.entries(b || {})) if (!out[k] || (v && v.date > out[k].date)) out[k] = v;
+    return out;
+  }
+  function mergeGearLog(a, b) {
+    const out = {};
+    for (const k of new Set(Object.keys(a || {}).concat(Object.keys(b || {})))) {
+      const seen = {};
+      for (const e of ((a && a[k]) || []).concat((b && b[k]) || [])) if (Array.isArray(e)) seen[e[0] + '|' + e[1] + '|' + e[2]] = e;
+      out[k] = Object.values(seen).sort((x, y) => x[0].localeCompare(y[0])).slice(-GEAR_LOG_CAP);
+    }
+    return out;
+  }
+
+  // ── Race and weekly recap: you plus the friends you track by hand ──
+  const RACE_COLORS = 8;
+  const nameOf = c => { const d = charCache[keyOf(c)]; return (d && d.name) || c.name; };
+  // Colour follows the person (their place in your list), never their rank.
+  function roster() {
+    const list = state.main ? [state.main] : [];
+    for (const t of state.tracked) if (!same(t, state.main)) list.push(t);
+    return list.map((c, i) => ({ c, k: keyOf(c), name: nameOf(c), color: i < RACE_COLORS ? 'var(--race-' + (i + 1) + ')' : 'var(--text-muted)' }));
+  }
+  const METRICS = { level: { idx: 1, label: 'Level', unit: 'levels' }, ilvl: { idx: 2, label: 'Item level', unit: 'item level' }, ap: { idx: 3, label: 'Achievements', unit: 'points' } };
+  const dayNum = s => Math.round(Date.parse(s + 'T00:00:00Z') / 864e5);   // UTC day index, so it round-trips with dayStr
+  const dayStr = n => new Date(n * 864e5).toISOString().slice(0, 10);
+  const shortDate = s => new Date(s + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  // Value on a date: the latest snapshot on or before it that has this metric.
+  function valAt(arr, idx, date) {
+    let v = null;
+    for (const e of arr || []) { if (e[0] > date) break; if (e[idx] != null) v = e[idx]; }
+    return v;
+  }
+  const lastVal = (arr, idx) => valAt(arr, idx, '9999-12-31');
+  const hasMetric = (idx) => roster().some(r => lastVal(state.snaps[r.k], idx) != null);
+
+  let raceMetric = 'level', raceRange = 30;
+  function seriesFor(r, idx, from, to) {
+    const arr = state.snaps[r.k] || [];
+    const pts = [];
+    const start = valAt(arr, idx, from);
+    if (start != null) pts.push([from, start]);
+    for (const e of arr) if (e[0] > from && e[0] <= to && e[idx] != null && (!pts.length || pts[pts.length - 1][1] !== e[idx])) pts.push([e[0], e[idx]]);
+    return pts;
+  }
+  function niceStep(span) {
+    const raw = span / 4, p = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+    for (const m of [1, 2, 5, 10]) if (m * p >= raw) return Math.max(1, m * p);
+    return Math.max(1, 10 * p);
+  }
+
+  function renderRace() {
+    const box = $('wow-race-chart');
+    if (!box) return;
+    const W = box.clientWidth;
+    if (!W) return;   // tab hidden; the ResizeObserver draws it once it shows
+    if (raceMetric === 'ap' && !hasMetric(3)) raceMetric = 'level';
+    document.querySelectorAll('#wow-race-metric button').forEach(b => {
+      b.classList.toggle('on', b.dataset.m === raceMetric);
+      if (b.dataset.m === 'ap') b.style.display = hasMetric(3) ? '' : 'none';
+    });
+    document.querySelectorAll('#wow-race-range button').forEach(b => b.classList.toggle('on', +b.dataset.r === raceRange));
+    const M = METRICS[raceMetric], idx = M.idx, to = today();
+    const people = roster();
+    let from;
+    if (raceRange) from = dayStr(dayNum(to) - raceRange);
+    else from = people.reduce((m, r) => { const a = state.snaps[r.k]; return a && a.length && a[0][0] < m ? a[0][0] : m; }, to);
+    if (from >= to) from = dayStr(dayNum(to) - 1);
+    const series = people.map(r => Object.assign({}, r, { pts: seriesFor(r, idx, from, to) })).filter(s => s.pts.length);
+    const table = $('wow-race-table');
+    if (!series.length) {
+      box.innerHTML = '<div class="wow-note">The race fills in as Focus sees you and your tracked friends play. Add friends in the Characters card.</div>';
+      table.innerHTML = '';
+      return;
+    }
+    const vals = series.flatMap(s => s.pts.map(p => p[1]));
+    let lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    if (hi - lo < 4) { lo -= 2; hi += 2; }
+    const step = niceStep(hi - lo);
+    lo = Math.max(0, Math.floor(lo / step) * step); hi = Math.ceil(hi / step) * step;
+    const H = box.clientHeight || 220, labelW = Math.min(120, Math.round(W * 0.3));
+    const m = { l: 34, r: labelW, t: 12, b: 22 };
+    const d0 = dayNum(from), d1 = dayNum(to);
+    const X = s => m.l + (dayNum(s) - d0) / (d1 - d0) * (W - m.l - m.r);
+    const Y = v => H - m.b - (v - lo) / (hi - lo) * (H - m.t - m.b);
+    let svg = '<svg width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(M.label) + ' race since ' + esc(from) + '">';
+    // Recessive grid and axes.
+    for (let v = lo; v <= hi + 1e-9; v += step) {
+      svg += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" class="wow-race-grid"/>'
+        + '<text x="' + (m.l - 6) + '" y="' + (Y(v) + 3).toFixed(1) + '" text-anchor="end" class="wow-race-axis">' + v + '</text>';
+    }
+    const nTicks = Math.max(2, Math.min(5, Math.floor((W - m.l - m.r) / 90)));
+    for (let i = 0; i <= nTicks; i++) {
+      const s = dayStr(Math.round(d0 + (d1 - d0) * i / nTicks));
+      svg += '<text x="' + X(s).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + (i === 0 ? 'start' : i === nTicks ? 'end' : 'middle') + '" class="wow-race-axis">' + esc(shortDate(s)) + '</text>';
+    }
+    // Lines are steps: a value holds until the next snapshot changes it.
+    const marks = [];
+    for (const s of series) {
+      let d = 'M' + X(s.pts[0][0]).toFixed(1) + ' ' + Y(s.pts[0][1]).toFixed(1);
+      for (let i = 1; i < s.pts.length; i++) {
+        d += ' H' + X(s.pts[i][0]).toFixed(1) + ' V' + Y(s.pts[i][1]).toFixed(1);
+        if (raceMetric === 'level' && Math.floor(s.pts[i][1] / 10) > Math.floor(s.pts[i - 1][1] / 10)) {
+          marks.push('<g class="wow-race-mile"><circle cx="' + X(s.pts[i][0]).toFixed(1) + '" cy="' + Y(s.pts[i][1]).toFixed(1) + '" r="9" style="stroke:' + s.color + '"/><text x="' + X(s.pts[i][0]).toFixed(1) + '" y="' + (Y(s.pts[i][1]) + 3).toFixed(1) + '" text-anchor="middle">' + Math.floor(s.pts[i][1] / 10) * 10 + '</text></g>');
+        }
+      }
+      d += ' H' + (W - m.r).toFixed(1);
+      svg += '<path d="' + d + '" fill="none" style="stroke:' + s.color + '" class="wow-race-line"/>';
+      // Gems: the days an epic or legendary piece was first seen.
+      for (const e of state.gearLog[s.k] || []) {
+        if (!isEpic(e[4]) || e[0] < from || e[0] > to) continue;
+        const v = valAt(state.snaps[s.k], idx, e[0]);
+        if (v == null) continue;
+        const gx = X(e[0]), gy = Y(v);
+        marks.push('<rect x="' + (gx - 4).toFixed(1) + '" y="' + (gy - 4).toFixed(1) + '" width="8" height="8" transform="rotate(45 ' + gx.toFixed(1) + ' ' + gy.toFixed(1) + ')" class="wow-race-gem"/>');
+      }
+      s.cur = s.pts[s.pts.length - 1][1];
+      marks.push('<circle cx="' + (W - m.r).toFixed(1) + '" cy="' + Y(s.cur).toFixed(1) + '" r="4" class="wow-race-end" style="fill:' + s.color + '"/>');
+    }
+    svg += marks.join('');
+    // End labels, nudged apart so names never overlap.
+    const labels = series.map(s => ({ s, y: Y(s.cur) })).sort((a, b) => a.y - b.y);
+    const gap = 13;
+    for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < gap) labels[i].y = labels[i - 1].y + gap;
+    const over = labels.length ? labels[labels.length - 1].y - (H - m.b) : 0;
+    if (over > 0) for (const l of labels) l.y -= over;
+    for (let i = labels.length - 2; i >= 0; i--) if (labels[i + 1].y - labels[i].y < gap) labels[i].y = labels[i + 1].y - gap;
+    for (const l of labels) {
+      svg += '<text x="' + (W - m.r + 9) + '" y="' + (l.y + 3).toFixed(1) + '" class="wow-race-lbl"><tspan class="wow-race-lbl-v">' + l.s.cur + '</tspan> ' + esc(l.s.name) + '</text>';
+    }
+    svg += '<line id="wow-race-guide" class="wow-race-guide" y1="' + m.t + '" y2="' + (H - m.b) + '" x1="-10" x2="-10"/>'
+      + '<rect id="wow-race-hit" x="' + m.l + '" y="0" width="' + (W - m.l - m.r) + '" height="' + H + '" fill="transparent"/></svg>';
+    box.innerHTML = svg + '<div class="wow-race-tip" id="wow-race-tip"></div>';
+
+    // Hover: a crosshair and every person's value on that day.
+    const hit = $('wow-race-hit'), guide = $('wow-race-guide'), tipEl = $('wow-race-tip');
+    const move = e => {
+      const r = box.getBoundingClientRect(), px = Math.max(m.l, Math.min(W - m.r, e.clientX - r.left));
+      const day = dayStr(Math.round(d0 + (px - m.l) / (W - m.l - m.r) * (d1 - d0)));
+      const gx = X(day);
+      guide.setAttribute('x1', gx); guide.setAttribute('x2', gx);
+      const rows = series.map(s => ({ s, v: valAt(state.snaps[s.k], idx, day) })).filter(x => x.v != null).sort((a, b) => b.v - a.v);
+      const gems = series.flatMap(s => (state.gearLog[s.k] || []).filter(e => e[0] === day).map(e => esc(s.name) + ': <span class="wow-q-' + esc(e[4]) + '">' + esc(e[2]) + '</span>'));
+      tipEl.innerHTML = '<div class="wow-race-tip-h">' + esc(shortDate(day)) + '</div>'
+        + rows.map(x => '<div class="wow-race-tip-r"><span><i class="wow-sw" style="background:' + x.s.color + '"></i>' + esc(x.s.name) + '</span><b>' + x.v + '</b></div>').join('')
+        + (gems.length ? '<div class="wow-race-tip-g">New gear<br>' + gems.join('<br>') + '</div>' : '');
+      tipEl.classList.add('show');
+      const tw = tipEl.offsetWidth;
+      tipEl.style.left = (gx + 12 + tw > W ? gx - 12 - tw : gx + 12) + 'px';
+      tipEl.style.top = m.t + 'px';
+    };
+    hit.addEventListener('pointermove', move);
+    hit.addEventListener('pointerdown', move);
+    hit.addEventListener('pointerleave', () => { tipEl.classList.remove('show'); guide.setAttribute('x1', -10); guide.setAttribute('x2', -10); });
+
+    // Standings: the legend and the table view in one.
+    const ranked = series.slice().sort((a, b) => b.cur - a.cur);
+    table.innerHTML = '<table class="wow-stand"><thead><tr><th>#</th><th>Character</th><th>' + esc(M.label) + '</th><th>Change</th>' + (raceMetric === 'level' ? '<th>Lvl / wk</th>' : '') + '</tr></thead><tbody>'
+      + ranked.map((s, i) => {
+        const delta = s.cur - s.pts[0][1], p = raceMetric === 'level' ? pace(s.c, s.cur) : null;
+        return '<tr><td>' + (i + 1) + '</td><td><i class="wow-sw" style="background:' + s.color + '"></i>' + esc(s.name) + '</td><td>' + s.cur + '</td><td>' + (delta > 0 ? '+' + delta : delta) + '</td>'
+          + (raceMetric === 'level' ? '<td>' + (p == null ? '–' : (p > 0 ? '+' : '') + p.toFixed(1)) + '</td>' : '') + '</tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  // ── Weekly recap ──
+  let recapWeek = 0;   // 0 = this week, 1 = last week
+  function weekBounds(back) {
+    const t = new Date(today() + 'T12:00:00');
+    const mon = dayNum(today()) - ((t.getDay() + 6) % 7) - 7 * back;
+    return { ws: dayStr(mon), we: dayStr(mon + 6) };
+  }
+  const statVal = (d, re) => { const s = ((d && d.stats) || []).find(x => re.test(x.label || '')); return s ? Number(s.value) : null; };
+  // Winners of one award: the highest value, ties shared. Nothing if no one qualifies.
+  function topOf(rows, min) {
+    const ok = rows.filter(r => r.v != null && r.v > min);
+    if (!ok.length) return null;
+    const best = Math.max.apply(null, ok.map(r => r.v));
+    return { v: best, who: ok.filter(r => r.v === best) };
+  }
+  function buildRecap(back) {
+    const { ws, we } = weekBounds(back), end = we < today() ? we : today();
+    const before = dayStr(dayNum(ws) - 1), live = back === 0;
+    const people = roster().map(r => {
+      const arr = state.snaps[r.k] || [];
+      const first = arr.find(e => e[0] >= ws && e[0] <= end);
+      const pair = idx => {
+        let a = valAt(arr, idx, before);
+        if (a == null && first) a = first[idx];
+        const b = valAt(arr, idx, end);
+        return { a, b, gain: a != null && b != null ? b - a : null };
+      };
+      const items = (state.gearLog[r.k] || []).filter(e => e[0] >= ws && e[0] <= end);
+      const ups = items.map(e => ({ e, up: e[3] != null && e[5] != null ? e[3] - e[5] : null }));
+      const bestUp = ups.filter(u => u.up != null).sort((a, b) => b.up - a.up)[0] || null;
+      const d = charCache[r.k] || {};
+      const gear = gearOf(d);
+      return Object.assign({}, r, {
+        lv: pair(1), il: pair(2), ap: pair(3), items, bestUp, d,
+        epics: gear.length ? gear.filter(g => isEpic(g.quality)).length : null,
+        ench: gear.length ? gear.filter(g => (g.enchants || []).length).length : null,
+        crit: statVal(d, /crit/i), health: statVal(d, /health/i) != null ? statVal(d, /health/i) : statVal(d, /stamina/i),
+        away: d.lastLogin ? (Date.now() - d.lastLogin) / 864e5 : null,
+      });
+    });
+    const awards = [];
+    // An award everyone shares says nothing, so it is left out.
+    const add = (title, res, fmt, blurb) => { if (res && !(people.length > 2 && res.who.length === people.length)) awards.push({ title, who: res.who.map(w => w.p), text: fmt(res.v, res.who), blurb }); };
+    const rows = f => people.map(p => ({ p, v: f(p) }));
+    add('Grinder', topOf(rows(p => p.lv.gain), 0), v => '+' + v + (v === 1 ? ' level' : ' levels'), 'Most levels gained');
+    add('Glow-Up', topOf(rows(p => p.il.gain), 0), v => '+' + v + ' item level', 'Biggest item-level jump');
+    add('Loot Goblin', topOf(rows(p => p.items.length), 0), v => v + (v === 1 ? ' new piece' : ' new pieces'), 'Most new gear equipped');
+    const big = topOf(rows(p => p.bestUp ? p.bestUp.up : null), 0);
+    if (big) { const w = big.who[0]; awards.push({ title: 'Big Drop', who: [w.p], text: w.p.bestUp.e[2] + ', +' + big.v + ' ilvl', quality: w.p.bestUp.e[4], blurb: 'Single biggest upgrade' }); }
+    add('Completionist', topOf(rows(p => p.ap.gain), 0), v => '+' + v + ' points', 'Most achievement points earned');
+    if (live) {
+      add('Purple Club', topOf(rows(p => p.epics), 0), v => v + (v === 1 ? ' epic' : ' epics') + ' equipped', 'Most epic gear right now');
+      add('Min-Maxer', topOf(rows(p => p.ench), 0), v => v + ' enchanted ' + (v === 1 ? 'slot' : 'slots'), 'Most enchants right now');
+      add('Glass Cannon', topOf(rows(p => p.crit), 0), v => v + '% crit', 'Highest crit chance');
+      add('Tank', topOf(rows(p => p.health), 0), v => Number(v).toLocaleString() + ' health', 'Highest health');
+      add('Ghost', topOf(rows(p => p.away), 3), v => Math.floor(v) + ' days since last login', 'Longest away');
+    }
+    const changes = people.map(p => {
+      const bits = [];
+      if (p.lv.gain > 0) bits.push('Lv ' + p.lv.a + ' → ' + p.lv.b);
+      if (p.il.gain) bits.push('ilvl ' + p.il.a + ' → ' + p.il.b);
+      if (p.items.length) bits.push(p.items.length + (p.items.length === 1 ? ' new item' : ' new items'));
+      if (p.ap.gain > 0) bits.push('+' + p.ap.gain + ' achievement points');
+      return { p, bits, epics: p.items.filter(e => isEpic(e[4])) };
+    }).filter(x => x.bits.length);
+    return { ws, we, live, awards, changes };
+  }
+  function recapText(r) {
+    const lines = ['WoW weekly recap: ' + shortDate(r.ws) + ' to ' + shortDate(r.we), ''];
+    for (const a of r.awards) lines.push(a.title + ': ' + a.who.map(p => p.name).join(' & ') + ' (' + a.text + ')');
+    if (!r.awards.length) lines.push('A quiet week. No awards yet.');
+    if (r.changes.length) {
+      lines.push('', 'What changed');
+      for (const c of r.changes) lines.push(c.p.name + ': ' + c.bits.join(', ') + (c.epics.length ? '. New epic: ' + c.epics.map(e => e[2]).join(', ') : ''));
+    }
+    return lines.join('\n');
+  }
+  let lastRecap = null;
+  function renderRecap() {
+    const el = $('wow-recap');
+    if (!el) return;
+    const r = lastRecap = buildRecap(recapWeek);
+    document.querySelectorAll('#wow-recap-week button').forEach(b => b.classList.toggle('on', +b.dataset.w === recapWeek));
+    $('wow-recap-updated').textContent = shortDate(r.ws) + ' to ' + shortDate(r.we);
+    if (roster().length < 2) { el.innerHTML = '<div class="wow-note">Track a few friends in the Characters card and the weekly awards start here.</div>'; return; }
+    const who = ps => ps.map(p => '<i class="wow-sw" style="background:' + p.color + '"></i>' + esc(p.name)).join(' <span class="wow-amp">&amp;</span> ');
+    el.innerHTML = (r.awards.length ? '<div class="wow-awards">' + r.awards.map(a => '<div class="wow-award"><div class="wow-award-t">' + esc(a.title) + '</div>'
+        + '<div class="wow-award-w' + (a.who.length > 2 ? ' tie' : '') + '">' + (a.who.length > 2 ? '<span class="wow-award-tie">' + a.who.length + '-way tie</span>' : '') + who(a.who) + '</div><div class="wow-award-d' + (a.quality ? ' wow-q-' + esc(a.quality) : '') + '">' + esc(a.text) + '</div><div class="wow-award-b">' + esc(a.blurb) + '</div></div>').join('') + '</div>'
+        : '<div class="wow-note">A quiet week so far. Awards appear once someone levels, gears up or earns achievements.</div>')
+      + (r.changes.length ? '<div class="wow-section-label wow-changes-h">What changed</div><div class="wow-changes">' + r.changes.map(c => '<div class="wow-change"><span>' + who([c.p]) + '</span><span>' + esc(c.bits.join(' · '))
+        + (c.epics.length ? ' · new epic: ' + c.epics.map(e => '<span class="wow-q-' + esc(e[4]) + '">' + esc(e[2]) + '</span>').join(', ') : '') + '</span></div>').join('') + '</div>' : '')
+      + '<div class="wow-recap-foot">Based on what Focus saw each time this tab loaded. Gear changes count from the first time a friend\'s gear was seen.</div>';
+  }
+  function renderBoards() { renderRace(); renderRecap(); }
+  $('wow-race-metric').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { raceMetric = b.dataset.m; renderRace(); } });
+  $('wow-race-range').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { raceRange = +b.dataset.r; renderRace(); } });
+  $('wow-recap-week').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { recapWeek = +b.dataset.w; renderRecap(); } });
+  $('wow-recap-copy').addEventListener('click', async () => {
+    if (!lastRecap) return;
+    const text = recapText(lastRecap), btn = $('wow-recap-copy');
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) {} t.remove(); }
+    btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+  });
+  let raceW = 0;
+  if (window.ResizeObserver) new ResizeObserver(() => { const w = $('wow-race-chart').clientWidth; if (w && w !== raceW) { raceW = w; renderRace(); } }).observe($('wow-race-chart'));
 
   // ── Controls ──
   function parseCharInput(raw) {
