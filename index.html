@@ -12862,14 +12862,14 @@ onAuthStateChanged(auth, user => {
     let dpath = 'M' + x(pts[0][0]).toFixed(1) + ' ' + y(pts[0][1]).toFixed(1);
     for (let i = 1; i < pts.length; i++) dpath += ' H' + x(pts[i][0]).toFixed(1) + ' V' + y(pts[i][1]).toFixed(1);
     dpath += ' H' + (W - pad);
-    // Level bubbles: one per level change, placed at the corner where the step
+    // Level bubbles: one per level-up (not the starting level), placed at the corner where the step
     // lands. The SVG stretches (preserveAspectRatio none), so bubbles are HTML
     // positioned by percentage to stay round. When two land closer than MIN_GAP
     // the later one wins, so the current level is always labelled.
     const MIN_GAP = 7;
     const marks = [];
     for (let i = 0; i < pts.length; i++) {
-      if (i > 0 && pts[i][1] === pts[i - 1][1]) continue;
+      if (i === 0 || pts[i][1] === pts[i - 1][1]) continue;
       const m = { lv: pts[i][1], d: pts[i][0], xp: x(pts[i][0]) / W * 100, yp: y(pts[i][1]) / H * 100 };
       if (marks.length && m.xp - marks[marks.length - 1].xp < MIN_GAP) marks.pop();
       marks.push(m);
