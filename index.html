@@ -8805,7 +8805,46 @@ onAuthStateChanged(auth, user => {
     } catch (_) {}
   }
 
+  // Local calendar date as YYYYMMDD, the format ESPN's ?dates= takes.
+  function sportsYmd(d) {
+    return String(d.getFullYear()) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  }
+
+  // The Scores card loads once per session, so a game that kicks off (or is
+  // in progress) after the page opened would freeze on its first reading.
+  // While any game is live, refresh every minute; when the app comes back to
+  // the foreground, refresh if the last load is more than a few minutes old.
+  const SPORTS_LIVE_REFRESH_MS = 60 * 1000;
+  const SPORTS_STALE_MS = 5 * 60 * 1000;
+  let sportsTimer = null;
+  let sportsLastLoad = 0;
+  let sportsAnyLive = false;
+  function scheduleSportsRefresh() {
+    clearTimeout(sportsTimer);
+    sportsTimer = null;
+    if (!sportsAnyLive) return;
+    sportsTimer = setTimeout(function() {
+      if (document.visibilityState === 'visible') loadSports();
+    }, SPORTS_LIVE_REFRESH_MS);
+  }
+  document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState !== 'visible' || !sportsLastLoad) return;
+    const age = Date.now() - sportsLastLoad;
+    if (age > SPORTS_STALE_MS || (sportsAnyLive && age > SPORTS_LIVE_REFRESH_MS)) loadSports();
+  });
+
   async function loadSports() {
+    if (loadSports._busy) return;
+    loadSports._busy = true;
+    try { await loadSportsOnce(); }
+    finally {
+      loadSports._busy = false;
+      sportsLastLoad = Date.now();
+      scheduleSportsRefresh();
+    }
+  }
+
+  async function loadSportsOnce() {
     const list = document.getElementById('sports-list');
 
     function espnSportSlug(t) {
@@ -8853,7 +8892,11 @@ onAuthStateChanged(auth, user => {
           let liveGame = null;
           let todayCompletedGame = null;
           try {
-            const sbUrl = `https://site.api.espn.com/apis/site/v2/sports/${t.sport}/${t.league_path}/scoreboard`;
+            // Soccer: ask for today's date explicitly. Without it ESPN's soccer
+            // scoreboard can return a different matchday window, which drops a
+            // game that is in progress right now.
+            const sbUrl = `https://site.api.espn.com/apis/site/v2/sports/${t.sport}/${t.league_path}/scoreboard`
+              + (t.sport === 'soccer' ? '?dates=' + sportsYmd(new Date()) : '');
             const sbr = await fetchWithTimeout(sbUrl, TIMEOUT_DEFAULT);
             if (sbr.ok) {
               const sbd = await sbr.json();
@@ -8992,6 +9035,7 @@ onAuthStateChanged(auth, user => {
           </div>
         </${tag}>`;
       }).join('');
+      sportsAnyLive = results.some(r => r.isLive);
       document.getElementById('sports-updated').textContent = asOfNow();
     } catch(e) {
       // Sports data load failed
