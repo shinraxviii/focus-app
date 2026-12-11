@@ -2790,21 +2790,22 @@
     letter-spacing: 0.04em;
   }
 
+  /* Friends and Sign out share the Light/Dark button's look. */
   .signout-btn {
-    background: none;
+    background: var(--surface2);
     border: 1px solid var(--border);
     border-radius: 6px;
-    color: var(--text-dim);
+    color: var(--text);
     font-family: 'DM Mono', monospace;
-    font-size: 9px;
+    font-size: 10px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    padding: 5px 10px;
+    padding: 7px 14px;
     cursor: pointer;
-    transition: all 0.15s;
+    transition: border-color 0.15s;
+    white-space: nowrap;
   }
-  .signout-btn { white-space: nowrap; }
-  .signout-btn:hover { color: var(--text); border-color: var(--text-dim); }
+  .signout-btn:hover { border-color: var(--text-muted); }
   /* ── ANALYTICS ─────────────────────────────────── */
   /* Folder-tab nav: a full-width baseline rule with tabs sitting on it. */
   .nav-toggle {
@@ -3772,7 +3773,7 @@
   #friends-panel .fp-empty { color: var(--text-dim, #999); padding: 14px 0; text-align: center; }
   #friends-panel .fp-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 8px; }
   #friends-panel .fp-foot a { color: inherit; font-size: 12px; }
-  .friends-pill { border-radius: 999px !important; gap: 6px; align-items: center; }
+  .friends-pill { gap: 6px; align-items: center; }
   .friends-pill .fp-pill-n { font-variant-numeric: tabular-nums; opacity: 0.75; }
   @media (max-width: 599px) {
     #friends-panel .fp-add { grid-template-columns: 1fr; }
