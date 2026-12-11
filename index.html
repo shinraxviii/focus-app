@@ -3503,6 +3503,14 @@
   .wow-row { display: grid; grid-template-columns: minmax(0, 1fr) 48px 76px 52px; gap: 10px; align-items: center; padding: 6px 6px; border-radius: 6px; font-size: 12px; }
   .wow-guild-row { grid-template-columns: minmax(0, 1fr) 48px 76px auto; }
   .wow-guild-acts { display: inline-flex; gap: 6px; justify-content: flex-end; }
+  /* Fixed widths so Track / Tracking doesn't shift the level column. */
+  .wow-guild-acts .wow-icon-btn[data-act="track"] { width: 78px; text-align: center; }
+  .wow-guild-acts .wow-icon-btn[data-act="main"] { width: 52px; text-align: center; }
+  .wow-guild-acts > .wow-row-pace { width: 136px; text-align: right; }
+  .wow-guild-tools { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .wow-guild-tools .reddit-sub-input { flex: 1; min-width: 0; }
+  .wow-guild-more { display: block; width: 100%; margin-top: 8px; padding: 8px; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; color: var(--text-muted); font: inherit; font-size: 11px; cursor: pointer; }
+  .wow-guild-more:hover { color: var(--text); }
   .wow-guild-acts .wow-icon-btn.on { color: var(--text); border-color: var(--text-muted); }
   .wow-row:hover { background: var(--surface2); }
   .wow-row-name { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3520,7 +3528,7 @@
      Realm + News stack beside it) and scrolls inside, so there's no dead space. */
   @media (min-width: 600px) {
     #wow-guild-card { position: relative; }
-    #wow-guild-list.wow-guild-list { flex: 1; min-height: 240px; max-height: none; position: relative; }
+    #wow-guild-list.wow-guild-list { flex: 1; min-height: 320px; max-height: none; position: relative; }
     #wow-guild-list.wow-guild-list > .wow-guild-scroll { position: absolute; inset: 0; overflow-y: auto; }
   }
   .wow-tracked-details { margin-top: 16px; }
@@ -3530,9 +3538,12 @@
   .wow-row-open-btn.open .wow-caret { transform: rotate(90deg); }
   .wow-member-card { margin: 4px 0 12px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 12px; }
   .wow-rank-sm { display: none; }
-  /* No visible scrollbars in the guild roster: it scrolls by touch, wheel or trackpad. */
-  .wow-guild-list, .wow-guild-scroll { scrollbar-width: none; }
-  .wow-guild-list::-webkit-scrollbar, .wow-guild-scroll::-webkit-scrollbar { display: none; }
+  /* A thin scrollbar so the roster reads as scrollable (and can be dragged), plus
+     a fade at the bottom while there's more below. */
+  .wow-guild-scroll { scrollbar-width: thin; scrollbar-color: var(--border) transparent; overscroll-behavior: contain; }
+  .wow-guild-scroll::-webkit-scrollbar { width: 6px; }
+  .wow-guild-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  .wow-guild-list.more::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 28px; pointer-events: none; background: linear-gradient(transparent, var(--surface)); }
   .wow-tracked-details > summary { font-size: 9px; }
   .wow-note { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
   .wow-note code { font-size: 10px; background: var(--surface2); padding: 1px 4px; border-radius: 3px; }
@@ -3671,6 +3682,9 @@
     .wow-guild-list { max-height: none; overflow: visible; }
     .wow-guild-row { grid-template-columns: minmax(0, 1fr) 40px auto; }
     .wow-guild-row .wow-row-rank { display: none; }
+    .wow-guild-list.more::after { display: none; }
+    .wow-guild-acts .wow-icon-btn[data-act="track"] { width: 70px; }
+    .wow-guild-acts > .wow-row-pace { width: auto; }
     .wow-guild-row .wow-row-pace { min-width: 0; }
     .wow-change { grid-template-columns: 1fr; gap: 2px; }
     .wow-awards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -4551,6 +4565,10 @@ onAuthStateChanged(auth, async user => {
         <span class="digest-card-updated" id="wow-guild-updated"></span>
       </div>
       <label class="wow-toggle"><input type="checkbox" id="wow-guild-auto"> Track every member automatically</label>
+      <div class="wow-guild-tools">
+        <input class="reddit-sub-input" id="wow-guild-q" type="search" placeholder="Find a member" autocomplete="off" aria-label="Find a guild member">
+        <span class="wow-seg" id="wow-guild-sort"><button type="button" data-s="rank">Rank</button><button type="button" data-s="level">Level</button><button type="button" data-s="seen">Recent</button></span>
+      </div>
       <div id="wow-guild-list"><span class="digest-loading">Loading...</span></div>
     </div>
 
@@ -13666,16 +13684,34 @@ onAuthStateChanged(auth, async user => {
   }
 
   // ── Guild ──
+  // Find box, sort and (on phones) a short list with "Show all", so the roster
+  // doesn't turn the page into one long scroll.
+  let guildQuery = '', guildSort = 'rank', guildShowAll = false;
+  const PHONE_ROWS = 10;
+  const isPhone = () => window.matchMedia('(max-width: 599px)').matches;
   function renderGuild() {
     const el = $('wow-guild-list');
     if (!guildRoster) return;
+    const prevScroll = el.querySelector('.wow-guild-scroll');
+    const keepTop = prevScroll ? prevScroll.scrollTop : 0;
     $('wow-guild-title').textContent = guildRoster.guild || 'Guild';
     const seenKey = m => String(m.name || '').toLowerCase() + '-' + String(m.surname || '').toLowerCase();
     const recent = t => t && Date.now() - t < 3600e3;
     const activeNow = guildRoster.members.filter(m => recent(lastSeen[seenKey(m)])).length;
     $('wow-guild-updated').textContent = guildRoster.members.length + ' members' + (activeNow ? ' · ' + activeNow + ' active' : '');
     el.className = 'wow-guild-list';
-    el.innerHTML = '<div class="wow-guild-scroll">' + guildRoster.members.map(m => {
+    document.querySelectorAll('#wow-guild-sort button').forEach(b => b.classList.toggle('on', b.dataset.s === guildSort));
+    const q = guildQuery.trim().toLowerCase();
+    let list = guildRoster.members.filter(m => !q || (m.name + ' ' + (m.surname || '') + ' ' + (m.className || '')).toLowerCase().includes(q));
+    const byRank = (a, b) => (a.rank || 0) - (b.rank || 0) || (b.level || 0) - (a.level || 0);
+    if (guildSort === 'level') list = list.slice().sort((a, b) => (b.level || 0) - (a.level || 0) || byRank(a, b));
+    else if (guildSort === 'seen') list = list.slice().sort((a, b) => (lastSeen[seenKey(b)] || 0) - (lastSeen[seenKey(a)] || 0) || byRank(a, b));
+    else list = list.slice().sort(byRank);
+    const total = list.length;
+    const cut = isPhone() && !guildShowAll && !q && total > PHONE_ROWS + 2;
+    if (cut) list = list.slice(0, PHONE_ROWS);
+    if (!total) { el.innerHTML = '<div class="wow-note">No one in the guild matches "' + esc(guildQuery.trim()) + '".</div>'; return; }
+    el.innerHTML = '<div class="wow-guild-scroll">' + list.map(m => {
       const isMain = same(m, state.main), isTracked = state.tracked.some(t => same(t, m));
       // One tap to track or untrack, one tap to make this character your main.
       const data = ' data-name="' + esc(m.name) + '" data-surname="' + esc(m.surname || '') + '" data-realm="' + esc(m.realmSlug) + '" data-href="' + esc(m.href || '') + '"';
@@ -13689,7 +13725,22 @@ onAuthStateChanged(auth, async user => {
       const dot = '<span class="wow-seen' + (recent(seen) ? ' on' : '') + '" title="' + (seen ? 'Last logged in ' + esc(ago(seen)) : 'No login time') + '"></span>';
       return '<div class="wow-row wow-guild-row"><span class="wow-row-name">' + dot + esc(m.name) + (m.surname ? ' ' + esc(m.surname) : '') + '<small>' + esc(m.className) + '<span class="wow-rank-sm"> · ' + (m.rank === 0 ? 'GM' : 'R' + esc(m.rank)) + '</span>' + seenTxt + '</small></span>'
         + '<span class="wow-row-lvl">Lv ' + esc(m.level || '?') + '</span><span class="wow-row-pace wow-row-rank">' + (m.rank === 0 ? 'GM' : 'rank ' + esc(m.rank)) + '</span>' + btn + '</div>';
-    }).join('') + '</div>';
+    }).join('') + '</div>'
+      + (cut ? '<button class="wow-guild-more" type="button" data-more="1">Show all ' + total + ' members</button>'
+        : (isPhone() && guildShowAll && !q && total > PHONE_ROWS + 2 ? '<button class="wow-guild-more" type="button" data-more="0">Show fewer</button>' : ''));
+    const sc = el.querySelector('.wow-guild-scroll');
+    // Re-rendering (after Track, or a refresh) keeps your place in the list.
+    sc.scrollTop = keepTop;
+    const fade = () => el.classList.toggle('more', sc.scrollHeight - sc.scrollTop - sc.clientHeight > 4);
+    sc.addEventListener('scroll', fade, { passive: true });
+    requestAnimationFrame(fade);
+    const more = el.querySelector('.wow-guild-more');
+    if (more) more.addEventListener('click', () => {
+      guildShowAll = more.dataset.more === '1';
+      const top = $('wow-guild-card').getBoundingClientRect().top;
+      renderGuild();
+      if (!guildShowAll && top < 0) $('wow-guild-card').scrollIntoView({ block: 'start' });
+    });
     el.querySelectorAll('button[data-act]').forEach(b => b.addEventListener('click', () => {
       const c = { name: b.dataset.name, surname: b.dataset.surname, realm: b.dataset.realm, href: b.dataset.href };
       if (b.dataset.act === 'main') { setMain(c); return; }
@@ -14347,6 +14398,8 @@ onAuthStateChanged(auth, async user => {
     $('wow-add-input').value = '';
     save(true); renderGuild(); loadTracked();
   });
+  $('wow-guild-q').addEventListener('input', e => { guildQuery = e.target.value; renderGuild(); });
+  $('wow-guild-sort').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { guildSort = b.dataset.s; renderGuild(); } });
   $('wow-guild-auto').addEventListener('change', e => {
     state.autoGuild = e.target.checked;
     save(true); renderGuild(); loadTracked();
