@@ -3501,6 +3501,9 @@
   html.light .wow-q-UNCOMMON { color: #12a000; } html.light .wow-q-COMMON { color: var(--text); }
   .wow-section-label { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin: 18px 0 6px; }
   .wow-row { display: grid; grid-template-columns: minmax(0, 1fr) 48px 76px 52px; gap: 10px; align-items: center; padding: 6px 6px; border-radius: 6px; font-size: 12px; }
+  .wow-guild-row { grid-template-columns: minmax(0, 1fr) 48px 76px auto; }
+  .wow-guild-acts { display: inline-flex; gap: 6px; justify-content: flex-end; }
+  .wow-guild-acts .wow-icon-btn.on { color: var(--text); border-color: var(--text-muted); }
   .wow-row:hover { background: var(--surface2); }
   .wow-row-name { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .wow-row-name small { color: var(--text-muted); font-size: 10px; margin-left: 6px; }
@@ -3613,7 +3616,7 @@
     /* Phone: the roster lists every member in the page flow (no inner scroll box),
        and rank moves under the name so the row is name, level, button. */
     .wow-guild-list { max-height: none; overflow: visible; }
-    .wow-guild-row { grid-template-columns: minmax(0, 1fr) 44px 58px; }
+    .wow-guild-row { grid-template-columns: minmax(0, 1fr) 40px auto; }
     .wow-guild-row .wow-row-rank { display: none; }
     .wow-guild-row .wow-row-pace { min-width: 0; }
     .wow-change { grid-template-columns: 1fr; gap: 2px; }
@@ -3630,9 +3633,11 @@
      In it, these building blocks show only when tagged data-friends, so
      anything new stays owner-only until it is tagged. */
   html.ed-friends :is(.nav-btn, .digest-sub-tab, .digest-subtab-content,
-    .digest-card, .analytics-card, .dice-rolls-grid):not([data-friends]) {
+    .digest-card, .analytics-card, .dice-rolls-grid):not([data-friends]):not([data-friends-all] *) {
     display: none !important;
   }
+  /* A tab tagged data-friends-all (WoW) is shared whole: cards added to it
+     later show for friends too, with no tagging needed. */
   .owner-only { display: none !important; }
   html.ed-owner .owner-only { display: inline-flex !important; }
   #ed-preview-bar {
@@ -3822,6 +3827,11 @@ function applyRole(role) {
   html.classList.toggle('ed-owner', role === 'owner' && !preview);
   html.classList.toggle('ed-friends', role !== 'owner' || preview);
   html.classList.toggle('ed-preview', preview);
+  // The friends edition is called FocusFE (browser tab and home-screen name).
+  const appName = (role !== 'owner' || preview) ? 'FocusFE' : 'Focus';
+  document.title = appName;
+  const m = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if (m) m.setAttribute('content', appName);
 }
 window._fbFriends = () => (accessData && Array.isArray(accessData.friends)) ? accessData.friends.slice() : [];
 window._fbSetFriends = async (friends) => {
@@ -3897,11 +3907,11 @@ onAuthStateChanged(auth, async user => {
 
 <!-- APP WRAPPER -->
 <div id="app-wrapper">
-<div id="ed-preview-bar">Previewing what friends see<a href="?">Exit preview</a></div>
+<div id="ed-preview-bar">Previewing FocusFE (what friends see)<a href="?">Exit preview</a></div>
 <div id="friends-panel" onclick="if (event.target === this) closeFriendsPanel()">
   <div class="fp-card">
-    <h3>Friends edition</h3>
-    <div class="fp-sub">People listed here can sign in with that Google account and get the friends version of Focus, with their own tasks.</div>
+    <h3>FocusFE (friends edition)</h3>
+    <div class="fp-sub">People listed here can sign in with that Google account and get FocusFE, the friends version, with their own tasks.</div>
     <ul id="fp-list"></ul>
     <div class="fp-row">
       <input id="fp-email" type="email" placeholder="friend@gmail.com" autocomplete="off">
@@ -3909,7 +3919,7 @@ onAuthStateChanged(auth, async user => {
     </div>
     <div class="fp-msg" id="fp-msg"></div>
     <div class="fp-foot">
-      <a href="?as=friend" style="color: inherit; font-size: 13px;">Preview friends view</a>
+      <a href="?as=friend" style="color: inherit; font-size: 13px;">Preview FocusFE</a>
       <button onclick="closeFriendsPanel()">Done</button>
     </div>
   </div>
@@ -4316,7 +4326,7 @@ onAuthStateChanged(auth, async user => {
   </div>
 
   <!-- WORLD OF WARCRAFT: focus-proxy /api/wow (Battle.net API) + Reddit -->
-  <div data-friends class="digest-grid digest-subtab-content" id="subtab-wow" style="display:none;">
+  <div data-friends data-friends-all class="digest-grid digest-subtab-content" id="subtab-wow" style="display:none;">
     <div data-friends class="digest-card full-width" id="wow-chars-card">
       <div class="digest-card-header">
         <span class="digest-card-title">Characters</span>
@@ -13047,7 +13057,8 @@ onAuthStateChanged(auth, async user => {
   let state = blank();
   try { state = Object.assign(blank(), JSON.parse(localStorage.getItem(LS_KEY) || '{}')); } catch (e) {}
   // A main entered before the Forever surname was known (or with a realm type like "PvP" as the realm).
-  const fixMain = () => { if (!state.main || (/^kompressor$/i.test(state.main.name || '') && !state.main.surname)) state.main = Object.assign({}, DEFAULT_MAIN); };
+  const isFriendEd = () => !!window.focusRole && window.focusRole !== 'owner';
+  const fixMain = () => { if (isFriendEd()) return; if (!state.main || (/^kompressor$/i.test(state.main.name || '') && !state.main.surname)) state.main = Object.assign({}, DEFAULT_MAIN); };
   fixMain();
 
   let loaded = false, guildRoster = null;
@@ -13082,6 +13093,12 @@ onAuthStateChanged(auth, async user => {
     return out;
   }
   window._wowOnUserReady = async () => {
+    // Friends start with no character (the built-in default is the owner's)
+    // and get the "enter your character" prompt instead.
+    if (isFriendEd() && !state.updatedAt && state.main && state.main.name === DEFAULT_MAIN.name) {
+      state.main = null;
+      loadAll();
+    }
     if (!window._fbLoadWow) return;
     let cloud = null;
     try { cloud = await window._fbLoadWow(); } catch (e) { return; }
@@ -13285,12 +13302,14 @@ onAuthStateChanged(auth, async user => {
 
   async function loadMain() {
     if (!state.main) {
-      $('wow-main').innerHTML = '<div class="wow-note">Enter your character above to get started.</div>';
+      $('wow-main').innerHTML = '<div class="wow-note">Pick your character with Main in the Guild card, or enter it above.</div>';
       $('wow-setup').style.display = '';
       return null;
     }
     try {
+      const asked = state.main;
       const d = await api({ action: 'character', name: state.main.name, realm: state.main.realm || '', surname: state.main.surname || '' });
+      if (state.main !== asked) return null; // main changed meanwhile (e.g. reset for a friend)
       if (!state.main.realm && d.realmSlug) { state.main.realm = d.realmSlug; }
       charCache[keyOf(state.main)] = d;
       snap(state.main, d.level, d.itemLevel, d.achievementPoints);
@@ -13301,7 +13320,7 @@ onAuthStateChanged(auth, async user => {
       $('wow-chars-updated').textContent = asOfNow();
       return d;
     } catch (e) {
-      $('wow-main').innerHTML = errorNote(e, state.main.name);
+      if (state.main) $('wow-main').innerHTML = errorNote(e, state.main.name);
       return null;
     }
   }
@@ -13396,10 +13415,12 @@ onAuthStateChanged(auth, async user => {
     el.className = 'wow-guild-list';
     el.innerHTML = '<div class="wow-guild-scroll">' + guildRoster.members.map(m => {
       const isMain = same(m, state.main), isTracked = state.tracked.some(t => same(t, m));
-      const btn = isMain ? '<span class="wow-row-pace">you</span>'
-        : isTracked ? '<span class="wow-row-pace">tracked</span>'
-        : state.autoGuild ? '<span class="wow-row-pace">auto</span>'
-        : '<button class="wow-icon-btn" data-name="' + esc(m.name) + '" data-surname="' + esc(m.surname || '') + '" data-realm="' + esc(m.realmSlug) + '" data-href="' + esc(m.href || '') + '">Track</button>';
+      // One tap to track or untrack, one tap to make this character your main.
+      const data = ' data-name="' + esc(m.name) + '" data-surname="' + esc(m.surname || '') + '" data-realm="' + esc(m.realmSlug) + '" data-href="' + esc(m.href || '') + '"';
+      const trackBtn = state.autoGuild && !isTracked ? '<span class="wow-row-pace">auto</span>'
+        : '<button class="wow-icon-btn' + (isTracked ? ' on' : '') + '" data-act="track"' + data + ' title="' + (isTracked ? 'Stop tracking' : 'Track this member') + '">' + (isTracked ? 'Tracking' : 'Track') + '</button>';
+      const btn = isMain ? '<span class="wow-guild-acts"><span class="wow-row-pace">your main</span></span>'
+        : '<span class="wow-guild-acts">' + trackBtn + '<button class="wow-icon-btn" data-act="main"' + data + ' title="Make this your main character">Main</button></span>';
       const rank = m.rank === 0 ? 'GM' : 'rank ' + esc(m.rank);
       const seen = lastSeen[seenKey(m)];
       const seenTxt = seen ? ' · ' + esc(ago(seen).replace(' min ago', 'm ago')).replace(' ago', '<span class="wow-ago"> ago</span>') : '';
@@ -13407,16 +13428,37 @@ onAuthStateChanged(auth, async user => {
       return '<div class="wow-row wow-guild-row"><span class="wow-row-name">' + dot + esc(m.name) + (m.surname ? ' ' + esc(m.surname) : '') + '<small>' + esc(m.className) + '<span class="wow-rank-sm"> · ' + (m.rank === 0 ? 'GM' : 'R' + esc(m.rank)) + '</span>' + seenTxt + '</small></span>'
         + '<span class="wow-row-lvl">Lv ' + esc(m.level || '?') + '</span><span class="wow-row-pace wow-row-rank">' + (m.rank === 0 ? 'GM' : 'rank ' + esc(m.rank)) + '</span>' + btn + '</div>';
     }).join('') + '</div>';
-    el.querySelectorAll('button[data-name]').forEach(b => b.addEventListener('click', () => {
-      state.tracked.push({ name: b.dataset.name, surname: b.dataset.surname, realm: b.dataset.realm, href: b.dataset.href });
+    el.querySelectorAll('button[data-act]').forEach(b => b.addEventListener('click', () => {
+      const c = { name: b.dataset.name, surname: b.dataset.surname, realm: b.dataset.realm, href: b.dataset.href };
+      if (b.dataset.act === 'main') { setMain(c); return; }
+      const i = state.tracked.findIndex(t => same(t, c));
+      if (i >= 0) state.tracked.splice(i, 1); else state.tracked.push(c);
       save(true); renderGuild(); loadTracked();
     }));
+  }
+
+  // Make a guild member your main. They leave the tracked list (the main is
+  // always shown), and the page reloads around them. Saved per user.
+  function setMain(c) {
+    state.main = { name: c.name, realm: c.realm || '', surname: c.surname || '' };
+    state.tracked = state.tracked.filter(t => !same(t, state.main));
+    save(true);
+    $('wow-setup').style.display = 'none';
+    $('wow-main').innerHTML = '<span class="digest-loading">Loading...</span>';
+    loadAll();
   }
 
   async function loadGuild(mainData) {
     const el = $('wow-guild-list');
     $('wow-guild-auto').checked = !!state.autoGuild;
     const note = html => { el.innerHTML = html; };
+    if (!mainData && !state.main) {
+      // No main yet (a friend's first visit): show the default guild's roster
+      // so they can pick their character with the Main button.
+      try { mainData = charCache[keyOf(DEFAULT_MAIN)] || await api({ action: 'character', name: DEFAULT_MAIN.name, realm: DEFAULT_MAIN.realm || '', surname: DEFAULT_MAIN.surname || '' }); }
+      catch (_) { mainData = null; }
+      if (state.main) return; // they picked one while this loaded
+    }
     if (!mainData) { note('<div class="wow-note">Your guild appears here once your character loads.</div>'); return; }
     if (!mainData.guild) { note('<div class="wow-note">' + esc(mainData.name) + ' is not in a guild.</div>'); guildRoster = null; return; }
     try {
