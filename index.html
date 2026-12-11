@@ -3501,6 +3501,9 @@
   html.light .wow-q-UNCOMMON { color: #12a000; } html.light .wow-q-COMMON { color: var(--text); }
   .wow-section-label { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin: 18px 0 6px; }
   .wow-row { display: grid; grid-template-columns: minmax(0, 1fr) 48px 76px 52px; gap: 10px; align-items: center; padding: 6px 6px; border-radius: 6px; font-size: 12px; }
+  .wow-guild-row { grid-template-columns: minmax(0, 1fr) 48px 76px auto; }
+  .wow-guild-acts { display: inline-flex; gap: 6px; justify-content: flex-end; }
+  .wow-guild-acts .wow-icon-btn.on { color: var(--text); border-color: var(--text-muted); }
   .wow-row:hover { background: var(--surface2); }
   .wow-row-name { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .wow-row-name small { color: var(--text-muted); font-size: 10px; margin-left: 6px; }
@@ -3666,7 +3669,7 @@
     /* Phone: the roster lists every member in the page flow (no inner scroll box),
        and rank moves under the name so the row is name, level, button. */
     .wow-guild-list { max-height: none; overflow: visible; }
-    .wow-guild-row { grid-template-columns: minmax(0, 1fr) 44px 58px; }
+    .wow-guild-row { grid-template-columns: minmax(0, 1fr) 40px auto; }
     .wow-guild-row .wow-row-rank { display: none; }
     .wow-guild-row .wow-row-pace { min-width: 0; }
     .wow-change { grid-template-columns: 1fr; gap: 2px; }
@@ -3692,6 +3695,76 @@
     .wow-rank-sm { display: inline; margin-left: 0; }
     .wow-guild-row .wow-row-name small { display: block; margin: 1px 0 0; overflow: hidden; text-overflow: ellipsis; }
     .wow-member-card { padding: 10px 8px; }
+  }
+
+  /* ── FRIENDS EDITION ──────────────────────────────────────────
+     Friends (and the owner's "preview as friend") get html.ed-friends.
+     In it, these building blocks show only when tagged data-friends, so
+     anything new stays owner-only until it is tagged. */
+  html.ed-friends :is(.nav-btn, .digest-sub-tab, .digest-subtab-content,
+    .digest-card, .analytics-card, .dice-rolls-grid):not([data-friends]):not([data-friends-all] *) {
+    display: none !important;
+  }
+  /* A tab tagged data-friends-all (WoW) is shared whole: cards added to it
+     later show for friends too, with no tagging needed. */
+  .owner-only { display: none !important; }
+  html.ed-owner .owner-only { display: inline-flex !important; }
+  #ed-preview-bar {
+    display: none; position: sticky; top: 0; z-index: 50;
+    background: var(--accent, #fdb515); color: #000; font-size: 13px;
+    text-align: center; padding: 6px 12px;
+  }
+  html.ed-preview #ed-preview-bar { display: block; }
+  #ed-preview-bar a { color: inherit; font-weight: 600; margin-left: 8px; }
+  #friends-panel {
+    position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.55);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  #friends-panel.open { display: flex; }
+  #friends-panel .fp-card {
+    background: var(--surface, #1b1b1b); color: var(--text, #eee);
+    border: 1px solid var(--border, #333); border-radius: 14px;
+    width: 100%; max-width: 520px; max-height: calc(100vh - 32px); overflow: auto;
+    padding: 18px; font-size: 13px;
+  }
+  #friends-panel .fp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  #friends-panel h3 { margin: 0; font-size: 16px; }
+  #friends-panel .fp-count { font-size: 11px; color: var(--text-dim, #999); }
+  #friends-panel .fp-sub { color: var(--text-dim, #999); font-size: 12px; margin: 4px 0 14px; }
+  #friends-panel .fp-add { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 8px; margin-bottom: 6px; }
+  #friends-panel input { min-width: 0; background: var(--surface2, #222); color: inherit; font-family: inherit;
+    font-size: 13px; border: 1px solid var(--border, #444); border-radius: 8px; padding: 7px 9px; }
+  #friends-panel button { background: none; border: 1px solid var(--border, #444); color: inherit; font-family: inherit;
+    border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: 12px; white-space: nowrap; }
+  #friends-panel button:hover { border-color: var(--text-dim, #888); }
+  #friends-panel button.fp-primary { background: var(--text, #eee); color: var(--bg, #111); border-color: var(--text, #eee); }
+  #friends-panel button.fp-danger { color: #ef6b6b; border-color: rgba(239,107,107,0.5); }
+  #friends-panel .fp-msg { font-size: 12px; color: var(--text-dim, #aaa); min-height: 18px; margin: 4px 0 8px; }
+  #friends-panel .fp-msg.err { color: #ef6b6b; }
+  #friends-panel .fp-list { border-top: 1px solid var(--border, #333); }
+  #friends-panel .fp-item { padding: 10px 0; border-bottom: 1px solid var(--border, #333); }
+  #friends-panel .fp-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  #friends-panel .fp-who { min-width: 0; }
+  #friends-panel .fp-name { font-weight: 600; overflow-wrap: anywhere; }
+  #friends-panel .fp-email { font-size: 12px; color: var(--text-dim, #999); overflow-wrap: anywhere; }
+  #friends-panel .fp-meta { font-size: 11px; color: var(--text-dim, #999); margin-top: 3px; }
+  #friends-panel .fp-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--border, #555); margin-right: 5px; vertical-align: 1px; }
+  #friends-panel .fp-dot.on { background: #4cc38a; }
+  #friends-panel .fp-tag { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; border: 1px solid var(--border, #444);
+    border-radius: 999px; padding: 1px 7px; margin-left: 6px; color: var(--text-dim, #999); font-weight: 400; }
+  #friends-panel .fp-acts { display: flex; gap: 6px; flex-wrap: nowrap; flex-shrink: 0; justify-content: flex-end; }
+  #friends-panel .fp-edit { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  #friends-panel .fp-edit .fp-acts { grid-column: 1 / -1; }
+  #friends-panel .fp-empty { color: var(--text-dim, #999); padding: 14px 0; text-align: center; }
+  #friends-panel .fp-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 8px; }
+  #friends-panel .fp-foot a { color: inherit; font-size: 12px; }
+  .friends-pill { border-radius: 999px !important; gap: 6px; align-items: center; }
+  .friends-pill .fp-pill-n { font-variant-numeric: tabular-nums; opacity: 0.75; }
+  @media (max-width: 599px) {
+    #friends-panel .fp-add { grid-template-columns: 1fr; }
+    #friends-panel .fp-edit { grid-template-columns: 1fr; }
+    #friends-panel .fp-item-top { flex-direction: column; }
+    #friends-panel .fp-acts { justify-content: flex-start; flex-wrap: wrap; }
   }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -3814,6 +3887,108 @@ window._fbWatchDoc = (name, onRemote) => {
     if (Array.isArray(remote)) onRemote(remote);
   }, () => {}); // listener errors (offline, signed out): keep the local copy
 };
+// ── EDITION: owner or friend ─────────────────────────────────
+// config/access = { ownerUid, friends: [lowercased emails], people }. Firestore's
+// rules (kept in the Firebase console) let only the owner read or write it,
+// and only the owner or a listed friend read their own users/{uid} data, so a
+// Google account that isn't listed can't use the app at all.
+const ACCESS_REF = doc(db, 'config', 'access');
+let accessData = null;
+async function resolveRole(user) {
+  const cacheKey = 'focus.role.' + user.uid;
+  try {
+    let snap = await getDoc(ACCESS_REF);
+    if (!snap.exists()) {
+      // First sign-in after the rules go in. The rules let only the owner
+      // create this doc, so for anyone else this write fails.
+      try { await setDoc(ACCESS_REF, { ownerUid: user.uid, friends: [] }); }
+      catch (_) { return 'denied'; }
+      snap = await getDoc(ACCESS_REF);
+    }
+    accessData = snap.data() || {};
+    const role = accessData.ownerUid === user.uid ? 'owner' : 'friend';
+    try { localStorage.setItem(cacheKey, role); } catch (_) {}
+    return role;
+  } catch (e) {
+    if (e && e.code === 'permission-denied') {
+      // Only the owner can read config/access (it holds the friends list).
+      // A friend can still read their own data; anyone else can't.
+      try {
+        await getDoc(doc(db, 'users', user.uid, 'data', 'prefs'));
+        try { localStorage.setItem(cacheKey, 'friend'); } catch (_) {}
+        return 'friend';
+      } catch (e2) {
+        if (e2 && e2.code === 'permission-denied') return 'denied';
+        try { return localStorage.getItem(cacheKey) || 'friend'; } catch (_) { return 'friend'; }
+      }
+    }
+    // Offline or a network blip: last known role, else the smaller app.
+    try { return localStorage.getItem(cacheKey) || 'friend'; } catch (_) { return 'friend'; }
+  }
+}
+function applyRole(role) {
+  const preview = role === 'owner' && new URLSearchParams(window.location.search).get('as') === 'friend';
+  window.focusRole = role;
+  window.focusPreview = preview;
+  const html = document.documentElement;
+  html.classList.toggle('ed-owner', role === 'owner' && !preview);
+  html.classList.toggle('ed-friends', role !== 'owner' || preview);
+  html.classList.toggle('ed-preview', preview);
+  // The friends edition is called FocusFE (browser tab and home-screen name).
+  const appName = (role !== 'owner' || preview) ? 'FocusFE' : 'Focus';
+  document.title = appName;
+  const m = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if (m) m.setAttribute('content', appName);
+}
+// config/access also keeps `people`: { email: { name, addedAt, paused } }.
+// `friends` (what the rules check) is the list of people who aren't paused.
+function accessPeople() {
+  const people = Object.assign({}, (accessData && accessData.people) || {});
+  // Emails added before `people` existed.
+  for (const e of (accessData && accessData.friends) || []) if (!people[e]) people[e] = { name: '', addedAt: 0, paused: false };
+  return people;
+}
+window._fbPeople = () => accessPeople();
+window._fbSavePeople = async (people) => {
+  if (!currentUser || window.focusRole !== 'owner') throw new Error('Only the owner can change this.');
+  const clean = {};
+  for (const [e, p] of Object.entries(people)) {
+    const email = String(e).trim().toLowerCase();
+    if (!email) continue;
+    clean[email] = { name: String((p && p.name) || '').trim().slice(0, 60), addedAt: Number((p && p.addedAt) || 0), paused: !!(p && p.paused) };
+  }
+  const friends = Object.keys(clean).filter(e => !clean[e].paused).sort();
+  const data = { ownerUid: currentUser.uid, friends, people: clean };
+  await setDoc(ACCESS_REF, data);
+  accessData = data;
+  return clean;
+};
+// Last sign-in: each friend writes presence/{their email}; only the owner can
+// read those (see the rules).
+window._fbPresence = async (emails) => {
+  const out = {};
+  await Promise.all(emails.map(async e => {
+    try { const snap = await getDoc(doc(db, 'presence', e)); if (snap.exists()) out[e] = snap.data(); } catch (_) {}
+  }));
+  return out;
+};
+let lastPresenceAt = 0;
+async function recordPresence(user) {
+  if (!user || !user.email || window.focusRole !== 'friend') return;
+  lastPresenceAt = Date.now();
+  try {
+    await setDoc(doc(db, 'presence', user.email.toLowerCase()), {
+      lastLogin: lastPresenceAt, name: user.displayName || '', uid: user.uid,
+    });
+  } catch (_) {}
+}
+// Also counts returning to an open tab, at most every 15 minutes.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && currentUser && Date.now() - lastPresenceAt > 15 * 60e3) recordPresence(currentUser);
+});
+// ID token for focus-proxy endpoints that check who is calling.
+window._fbIdToken = async () => currentUser ? currentUser.getIdToken() : null;
+
 window._fbSignInWithGoogle = async () => signInWithPopup(auth, provider);
 window._fbSignOut = async () => signOut(auth);
 // Private connector link for Claude (Duet, claude.ai): carries this user's
@@ -3824,15 +3999,27 @@ window._fbClaudeLink = () => currentUser && currentUser.refreshToken
   ? 'https://focus-proxy.vercel.app/api/mcp?t=' + encodeURIComponent(currentUser.refreshToken)
   : null;
 
-onAuthStateChanged(auth, user => {
+onAuthStateChanged(auth, async user => {
   currentUser = user;
   if (user) {
+    const role = await resolveRole(user);
+    if (currentUser !== user) return; // signed out or switched while we checked
+    if (role === 'denied') {
+      await signOut(auth);
+      const err = document.getElementById('login-error');
+      if (err) err.textContent = 'This Google account doesn\'t have access to Focus. Ask the owner to add ' + (user.email || 'it') + '.';
+      return;
+    }
+    applyRole(role);
+    recordPresence(user);
+    if (role === 'owner' && window.updateFriendsPill) window.updateFriendsPill();
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('app-wrapper').style.display  = 'block';
     window._onUserReady(user);
   } else if (new URLSearchParams(window.location.search).has('dev')
              && ['localhost','127.0.0.1',''].includes(window.location.hostname)) {
     // Dev mode: bypass login, use localStorage only (restricted to localhost)
+    applyRole('owner'); // add &as=friend to preview the friends edition
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('app-wrapper').style.display  = 'block';
     window._onUserReady(null);
@@ -3867,6 +4054,24 @@ onAuthStateChanged(auth, user => {
 
 <!-- APP WRAPPER -->
 <div id="app-wrapper">
+<div id="ed-preview-bar">Previewing FocusFE (what friends see)<a href="?">Exit preview</a></div>
+<div id="friends-panel" onclick="if (event.target === this) closeFriendsPanel()">
+  <div class="fp-card" role="dialog" aria-label="FocusFE friends">
+    <div class="fp-head"><h3>FocusFE friends</h3><span class="fp-count" id="fp-count"></span></div>
+    <div class="fp-sub">People here sign in with that Google account and get FocusFE, with their own tasks. Pausing blocks sign-in without removing them.</div>
+    <div class="fp-add">
+      <input id="fp-email" type="email" placeholder="Google email" autocomplete="off">
+      <input id="fp-name" type="text" placeholder="Name (optional)" autocomplete="off">
+      <button class="fp-primary" onclick="addFriend()">Add</button>
+    </div>
+    <div class="fp-msg" id="fp-msg"></div>
+    <div class="fp-list" id="fp-list"></div>
+    <div class="fp-foot">
+      <a href="?as=friend">Preview FocusFE</a>
+      <button onclick="closeFriendsPanel()">Done</button>
+    </div>
+  </div>
+</div>
 <header>
   <div id="header-inner">
     <div id="header-title">
@@ -3880,6 +4085,7 @@ onAuthStateChanged(auth, user => {
         <button class="theme-toggle" id="theme-toggle" onclick="cycleTheme()">
           <span id="theme-label">Dark</span>
         </button>
+        <button class="signout-btn owner-only friends-pill" id="friends-btn" onclick="openFriendsPanel()" title="Manage FocusFE friends">Friends <span class="fp-pill-n" id="fp-pill-n"></span></button>
         <button class="signout-btn" id="signout-btn" onclick="handleSignOut()">Sign out</button>
       </div>
     </div>
@@ -3891,10 +4097,10 @@ onAuthStateChanged(auth, user => {
 <div class="nav-toggle" id="nav-toggle">
   <div class="nav-inner">
     <div class="nav-pill" id="nav-pill"></div>
-    <button class="nav-btn" id="btn-digest" onclick="showPage('digest')">Digest</button>
-    <button class="nav-btn active" id="btn-personal" onclick="showPage('personal')">Personal</button>
-    <button class="nav-btn" id="btn-work" onclick="showPage('work')">Work</button>
-    <button class="nav-btn" id="btn-analytics" onclick="showPage('analytics')">Analytics</button>
+    <button data-friends class="nav-btn" id="btn-digest" onclick="showPage('digest')">Digest</button>
+    <button data-friends class="nav-btn active" id="btn-personal" onclick="showPage('personal')">Personal</button>
+    <button data-friends class="nav-btn" id="btn-work" onclick="showPage('work')">Work</button>
+    <button data-friends class="nav-btn" id="btn-analytics" onclick="showPage('analytics')">Analytics</button>
   </div>
 </div>
 
@@ -3912,10 +4118,10 @@ onAuthStateChanged(auth, user => {
   <div class="digest-sub-tabs-wrap" id="digest-sub-tabs-wrap">
   <button class="digest-tab-arrow left" type="button" aria-label="Scroll tabs left" tabindex="-1">&lsaquo;</button>
   <div class="digest-sub-tabs" id="digest-sub-tabs">
-    <button class="digest-sub-tab active" data-subtab="frontpage">Front Page</button>
-    <button class="digest-sub-tab" data-subtab="sports">Sports</button>
+    <button class="digest-sub-tab active" data-friends data-subtab="frontpage">Front Page</button>
+    <button class="digest-sub-tab" data-friends data-subtab="sports">Sports</button>
     <button class="digest-sub-tab" data-subtab="gaming">Magic</button>
-    <button class="digest-sub-tab" data-subtab="wow">WoW</button>
+    <button class="digest-sub-tab" data-friends data-subtab="wow">WoW</button>
     <button class="digest-sub-tab" data-subtab="sorcery">Sorcery</button>
     <button class="digest-sub-tab" data-subtab="hobbies">Hobbies</button>
   </div>
@@ -3923,9 +4129,9 @@ onAuthStateChanged(auth, user => {
   </div>
 
   <!-- FRONT PAGE -->
-  <div class="digest-grid digest-subtab-content" id="subtab-frontpage">
+  <div data-friends class="digest-grid digest-subtab-content" id="subtab-frontpage">
     <!-- STOCKS -->
-    <div class="digest-card full-width">
+    <div data-friends class="digest-card full-width">
       <div class="digest-card-header">
         <span class="digest-card-title">Markets</span>
         <span class="digest-card-updated" id="stocks-updated"></span>
@@ -3937,7 +4143,7 @@ onAuthStateChanged(auth, user => {
     </div>
 
     <!-- FEVER LA EVENTS -->
-    <div class="digest-card">
+    <div data-friends class="digest-card">
       <div class="digest-card-header">
         <span class="digest-card-title">LA Events</span>
         <span class="digest-card-updated" id="fever-updated">via Fever</span>
@@ -3950,7 +4156,7 @@ onAuthStateChanged(auth, user => {
     <!-- STACKED: Speed Test + Weather (together they match the LA Events card height) -->
     <div class="digest-stack">
       <!-- SPEED TEST -->
-      <div class="digest-card" id="speed-test-card">
+      <div data-friends class="digest-card" id="speed-test-card">
         <div class="digest-card-header">
           <span class="digest-card-title">Speed Test</span>
           <span class="digest-card-updated" id="speed-test-updated"></span>
@@ -3988,7 +4194,7 @@ onAuthStateChanged(auth, user => {
         </div>
       </div>
       <!-- WEATHER & AIR QUALITY: coordinates come from the header widget's geolocation -->
-      <div class="digest-card" id="weather-card">
+      <div data-friends class="digest-card" id="weather-card">
         <div class="digest-card-header">
           <span class="digest-card-title">Weather &amp; Air</span>
           <span class="digest-card-updated" id="weather-card-updated">via Open-Meteo</span>
@@ -4001,9 +4207,9 @@ onAuthStateChanged(auth, user => {
   </div>
 
   <!-- SPORTS -->
-  <div class="digest-grid digest-subtab-content" id="subtab-sports" style="display:none;">
+  <div data-friends class="digest-grid digest-subtab-content" id="subtab-sports" style="display:none;">
     <!-- SCORES: teams are listed in SPORTS_TEAMS in the script -->
-    <div class="digest-card full-width">
+    <div data-friends class="digest-card full-width">
       <div class="digest-card-header">
         <span class="digest-card-title">Scores</span>
         <span class="digest-card-updated" id="sports-updated"></span>
@@ -4014,7 +4220,7 @@ onAuthStateChanged(auth, user => {
     </div>
 
     <!-- STANDINGS: the dropdown lists SPORTS_TEAMS; the table shows the picked team's league group -->
-    <div class="digest-card full-width" id="standings-card">
+    <div data-friends class="digest-card full-width" id="standings-card">
       <div class="digest-card-header">
         <span class="digest-card-title">Standings</span>
         <span class="digest-card-updated" id="standings-updated">via ESPN</span>
@@ -4029,7 +4235,7 @@ onAuthStateChanged(auth, user => {
     </div>
 
     <!-- SCHEDULE: the dropdown lists SPORTS_TEAMS; Cal Football's season is set by CAL_FOOTBALL_SEASON in the script -->
-    <div class="digest-card full-width" id="cal-schedule-card">
+    <div data-friends class="digest-card full-width" id="cal-schedule-card">
       <div class="digest-card-header">
         <span class="digest-card-title" id="cal-schedule-title">Schedule</span>
         <span class="digest-card-updated" id="cal-schedule-updated"></span>
@@ -4268,8 +4474,8 @@ onAuthStateChanged(auth, user => {
   </div>
 
   <!-- WORLD OF WARCRAFT: focus-proxy /api/wow (Battle.net API) + Reddit -->
-  <div class="digest-grid digest-subtab-content" id="subtab-wow" style="display:none;">
-    <div class="digest-card full-width" id="wow-chars-card">
+  <div data-friends data-friends-all class="digest-grid digest-subtab-content" id="subtab-wow" style="display:none;">
+    <div data-friends class="digest-card full-width" id="wow-chars-card">
       <div class="digest-card-header">
         <span class="digest-card-title">Characters</span>
         <span class="wow-header-right">
@@ -4293,7 +4499,7 @@ onAuthStateChanged(auth, user => {
       </details>
     </div>
 
-    <div class="digest-card full-width" id="wow-race-card">
+    <div data-friends class="digest-card full-width" id="wow-race-card">
       <div class="digest-card-header">
         <span class="digest-card-title">Race</span>
         <span class="wow-header-right">
@@ -4307,7 +4513,7 @@ onAuthStateChanged(auth, user => {
       <div id="wow-race-table"></div>
     </div>
 
-    <div class="digest-card full-width" id="wow-recap-card">
+    <div data-friends class="digest-card full-width" id="wow-recap-card">
       <div class="digest-card-header">
         <span class="digest-card-title">Weekly recap</span>
         <span class="wow-header-right">
@@ -4319,7 +4525,7 @@ onAuthStateChanged(auth, user => {
       <div id="wow-recap"><span class="digest-loading">Loading...</span></div>
     </div>
 
-    <div class="digest-card full-width" id="wow-vs-card">
+    <div data-friends class="digest-card full-width" id="wow-vs-card">
       <div class="digest-card-header">
         <span class="digest-card-title">Head-to-head</span>
         <span class="wow-header-right wow-vs-pick">
@@ -4331,7 +4537,7 @@ onAuthStateChanged(auth, user => {
       <div id="wow-vs"><span class="digest-loading">Loading...</span></div>
     </div>
 
-    <div class="digest-card full-width" id="wow-wardrobe-card">
+    <div data-friends class="digest-card full-width" id="wow-wardrobe-card">
       <div class="digest-card-header">
         <span class="digest-card-title">Wardrobe mix</span>
         <span class="digest-card-updated" id="wow-wardrobe-updated"></span>
@@ -4339,7 +4545,7 @@ onAuthStateChanged(auth, user => {
       <div id="wow-wardrobe"><span class="digest-loading">Loading...</span></div>
     </div>
 
-    <div class="digest-card" id="wow-guild-card">
+    <div data-friends class="digest-card" id="wow-guild-card">
       <div class="digest-card-header">
         <span class="digest-card-title" id="wow-guild-title">Guild</span>
         <span class="digest-card-updated" id="wow-guild-updated"></span>
@@ -4349,14 +4555,14 @@ onAuthStateChanged(auth, user => {
     </div>
 
     <div class="digest-stack">
-      <div class="digest-card">
+      <div data-friends class="digest-card">
         <div class="digest-card-header">
           <span class="digest-card-title">WoW: Forever</span>
           <span class="digest-card-updated" id="wow-realm-updated"></span>
         </div>
         <div id="wow-realm-list"><span class="digest-loading">Loading...</span></div>
       </div>
-      <div class="digest-card">
+      <div data-friends class="digest-card">
         <div class="digest-card-header">
           <span class="digest-card-title">WoW News</span>
           <span class="digest-card-updated" id="wow-news-updated"></span>
@@ -4521,7 +4727,7 @@ onAuthStateChanged(auth, user => {
       <span class="tile-sub" id="tile-today-sub">tasks completed today</span>
     </div>
   </div>
-  <div class="analytics-card">
+  <div data-friends class="analytics-card">
     <div class="analytics-controls">
       <div class="control-group" id="period-controls">
         <button class="ctrl-btn" data-period="day" onclick="setPeriod('day')">Day</button>
@@ -4544,7 +4750,7 @@ onAuthStateChanged(auth, user => {
   <!-- CONSISTENCY SCORE + MOMENTUM INDEX -->
   <div class="stat-pair-grid">
   <!-- CONSISTENCY SCORE -->
-  <div class="analytics-card stat-card">
+  <div data-friends class="analytics-card stat-card">
     <div class="stat-card-header">
       <div>
         <div class="stat-card-label">Consistency Score</div>
@@ -4565,7 +4771,7 @@ onAuthStateChanged(auth, user => {
   </div>
 
   <!-- MOMENTUM INDEX -->
-  <div class="analytics-card stat-card">
+  <div data-friends class="analytics-card stat-card">
     <div class="stat-card-label">Momentum Index</div>
     <div class="mom-row">
       <div>
@@ -4590,7 +4796,7 @@ onAuthStateChanged(auth, user => {
   </div><!-- /stat-pair-grid -->
 
   <!-- DOW Z-SCORES -->
-  <div class="analytics-card stat-card">
+  <div data-friends class="analytics-card stat-card">
     <div class="stat-card-label">Day-of-Week Z-Scores</div>
     <div class="zscore-desc" id="zscore-header">How each day compares to your average — bars extend left/right from center, radar shows your weekly shape</div>
     <div class="zscore-layout">
@@ -5016,6 +5222,136 @@ onAuthStateChanged(auth, user => {
       btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0"><path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z" fill="#4285F4"/><path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009 18z" fill="#34A853"/><path d="M3.964 10.71A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/><path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 00.957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z" fill="#EA4335"/></svg>Sign in with Google`;
     }
   }
+
+  // ── FRIENDS PANEL (owner only) ─────────────────────────────
+  // Add, rename, change email, pause/resume and remove FocusFE friends, and
+  // see when each last signed in.
+  const fpState = { editing: null, confirmRemove: null, presence: {} };
+  const fpEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fpValidEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  function fpAgo(t) {
+    if (!t) return 'Never signed in';
+    const m = Math.round((Date.now() - t) / 60e3);
+    const rel = m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago';
+    const abs = new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    return 'Last signed in ' + rel + ' (' + abs + ')';
+  }
+  function fpMsg(text, isErr) {
+    const el = document.getElementById('fp-msg');
+    el.textContent = text || '';
+    el.classList.toggle('err', !!isErr);
+  }
+  function updateFriendsPill() {
+    const n = document.getElementById('fp-pill-n');
+    if (!n || !window._fbPeople) return;
+    const people = window._fbPeople();
+    const active = Object.values(people).filter(p => !p.paused).length;
+    n.textContent = Object.keys(people).length ? String(active) : '';
+  }
+  window.updateFriendsPill = updateFriendsPill;
+  function renderFriendsList() {
+    const list = document.getElementById('fp-list');
+    const people = window._fbPeople ? window._fbPeople() : {};
+    const emails = Object.keys(people).sort((a, b) => {
+      const la = (fpState.presence[a] || {}).lastLogin || 0, lb = (fpState.presence[b] || {}).lastLogin || 0;
+      return (people[a].paused - people[b].paused) || (lb - la) || a.localeCompare(b);
+    });
+    const active = emails.filter(e => !people[e].paused).length;
+    document.getElementById('fp-count').textContent = emails.length ? active + ' active' + (emails.length > active ? ' · ' + (emails.length - active) + ' paused' : '') : '';
+    updateFriendsPill();
+    if (!emails.length) { list.innerHTML = '<div class="fp-empty">No friends yet. Add their Google email above.</div>'; return; }
+    list.innerHTML = emails.map(e => {
+      const p = people[e], pr = fpState.presence[e] || {};
+      const name = p.name || pr.name || '';
+      const recent = pr.lastLogin && Date.now() - pr.lastLogin < 3600e3;
+      const added = p.addedAt ? ' · added ' + new Date(p.addedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+      const top = '<div class="fp-item-top"><div class="fp-who">'
+        + '<div class="fp-name">' + fpEsc(name || e) + (p.paused ? '<span class="fp-tag">paused</span>' : '') + '</div>'
+        + (name ? '<div class="fp-email">' + fpEsc(e) + '</div>' : '')
+        + '<div class="fp-meta"><span class="fp-dot' + (recent ? ' on' : '') + '"></span>' + fpEsc(fpAgo(pr.lastLogin)) + added + '</div>'
+        + '</div><div class="fp-acts">'
+        + '<button data-fp="edit" data-e="' + fpEsc(e) + '">Edit</button>'
+        + '<button data-fp="pause" data-e="' + fpEsc(e) + '">' + (p.paused ? 'Resume' : 'Pause') + '</button>'
+        + (fpState.confirmRemove === e
+          ? '<button class="fp-danger" data-fp="remove-yes" data-e="' + fpEsc(e) + '">Confirm remove</button><button data-fp="remove-no" data-e="' + fpEsc(e) + '">Keep</button>'
+          : '<button class="fp-danger" data-fp="remove" data-e="' + fpEsc(e) + '">Remove</button>')
+        + '</div></div>';
+      const edit = fpState.editing === e
+        ? '<div class="fp-edit"><input data-fp-in="email" type="email" value="' + fpEsc(e) + '" placeholder="Google email">'
+          + '<input data-fp-in="name" type="text" value="' + fpEsc(p.name || '') + '" placeholder="Name">'
+          + '<div class="fp-acts"><button class="fp-primary" data-fp="save" data-e="' + fpEsc(e) + '">Save</button><button data-fp="cancel" data-e="' + fpEsc(e) + '">Cancel</button></div></div>'
+        : '';
+      return '<div class="fp-item" data-item="' + fpEsc(e) + '">' + top + edit + '</div>';
+    }).join('');
+    list.querySelectorAll('button[data-fp]').forEach(b => b.addEventListener('click', () => onFriendAction(b.dataset.fp, b.dataset.e, b)));
+  }
+  async function saveFriends(people, okMsg) {
+    fpMsg('Saving...');
+    try { await window._fbSavePeople(people); fpMsg(okMsg); }
+    catch (e) { fpMsg('Could not save: ' + (e && e.message ? e.message : e), true); }
+    renderFriendsList();
+  }
+  function onFriendAction(act, email, btn) {
+    const people = window._fbPeople();
+    const p = people[email];
+    if (!p) return;
+    const label = p.name || email;
+    if (act === 'edit') { fpState.editing = email; fpState.confirmRemove = null; renderFriendsList(); return; }
+    if (act === 'cancel') { fpState.editing = null; renderFriendsList(); return; }
+    if (act === 'remove') { fpState.confirmRemove = email; renderFriendsList(); return; }
+    if (act === 'remove-no') { fpState.confirmRemove = null; renderFriendsList(); return; }
+    if (act === 'remove-yes') {
+      delete people[email]; fpState.confirmRemove = null; fpState.editing = null;
+      saveFriends(people, 'Removed ' + label + '. They can no longer sign in. Their own tasks stay stored in case you add them back.');
+      return;
+    }
+    if (act === 'pause') {
+      p.paused = !p.paused;
+      saveFriends(people, p.paused ? 'Paused ' + label + '. They can\'t sign in until you resume them.' : 'Resumed ' + label + '. They can sign in again.');
+      return;
+    }
+    if (act === 'save') {
+      const item = btn.closest('.fp-item');
+      const newEmail = item.querySelector('[data-fp-in="email"]').value.trim().toLowerCase();
+      const newName = item.querySelector('[data-fp-in="name"]').value.trim();
+      if (!fpValidEmail(newEmail)) { fpMsg('Enter a valid Google email.', true); return; }
+      if (newEmail !== email && people[newEmail]) { fpMsg(newEmail + ' is already on the list.', true); return; }
+      const next = Object.assign({}, p, { name: newName });
+      delete people[email];
+      people[newEmail] = next;
+      fpState.editing = null;
+      saveFriends(people, newEmail !== email
+        ? 'Saved. ' + (newName || newEmail) + ' now signs in as ' + newEmail + '. A new email starts with empty tasks.'
+        : 'Saved ' + (newName || newEmail) + '.');
+    }
+  }
+  function addFriend() {
+    const input = document.getElementById('fp-email');
+    const nameIn = document.getElementById('fp-name');
+    const email = input.value.trim().toLowerCase();
+    if (!fpValidEmail(email)) { fpMsg('Enter their Google email address.', true); return; }
+    const people = window._fbPeople();
+    if (people[email]) { fpMsg(email + ' is already on the list' + (people[email].paused ? ' (paused).' : '.'), true); return; }
+    people[email] = { name: nameIn.value.trim(), addedAt: Date.now(), paused: false };
+    input.value = ''; nameIn.value = '';
+    saveFriends(people, 'Added ' + (people[email].name || email) + '. They can sign in now with that Google account.');
+  }
+  async function openFriendsPanel() {
+    fpMsg(''); fpState.editing = null; fpState.confirmRemove = null;
+    renderFriendsList();
+    document.getElementById('friends-panel').classList.add('open');
+    try { fpState.presence = await window._fbPresence(Object.keys(window._fbPeople())); } catch (_) {}
+    renderFriendsList();
+  }
+  function closeFriendsPanel() { document.getElementById('friends-panel').classList.remove('open'); }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFriendsPanel(); });
+  document.addEventListener('DOMContentLoaded', () => {
+    const em = document.getElementById('fp-email'), nm = document.getElementById('fp-name');
+    [em, nm].forEach(el => el && el.addEventListener('keydown', e => { if (e.key === 'Enter') addFriend(); }));
+  });
+  window.openFriendsPanel = openFriendsPanel;
+  window.closeFriendsPanel = closeFriendsPanel;
+  window.addFriend = addFriend;
 
   async function handleSignOut() {
     // Cancel any pending debounced save and disarm write gates so an
@@ -5966,6 +6302,9 @@ onAuthStateChanged(auth, user => {
 
   async function claudeSearch(prompt, max_tokens) {
     if (!PROXY_URL || !PROXY_URL.trim()) throw new Error('PROXY_URL is not configured');
+    // The proxy only serves the owner (it spends the Anthropic key).
+    if (window.focusRole !== 'owner') throw new Error('Not available in this edition');
+    const idToken = window._fbIdToken ? await window._fbIdToken() : null;
     const body = {
       model: 'claude-sonnet-4-5-20250929',
       max_tokens: max_tokens || 1000,
@@ -5976,7 +6315,7 @@ onAuthStateChanged(auth, user => {
     // Web search answers can take a while, but never let one hang a card forever.
     const response = await fetchWithTimeout(PROXY_URL, 30000, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: Object.assign({ 'Content-Type': 'application/json' }, idToken ? { Authorization: 'Bearer ' + idToken } : {}),
       body: JSON.stringify(body)
     });
     const raw = await response.text();
@@ -12977,7 +13316,8 @@ onAuthStateChanged(auth, user => {
   let state = blank();
   try { state = Object.assign(blank(), JSON.parse(localStorage.getItem(LS_KEY) || '{}')); } catch (e) {}
   // A main entered before the Forever surname was known (or with a realm type like "PvP" as the realm).
-  const fixMain = () => { if (!state.main || (/^kompressor$/i.test(state.main.name || '') && !state.main.surname)) state.main = Object.assign({}, DEFAULT_MAIN); };
+  const isFriendEd = () => !!window.focusRole && window.focusRole !== 'owner';
+  const fixMain = () => { if (isFriendEd()) return; if (!state.main || (/^kompressor$/i.test(state.main.name || '') && !state.main.surname)) state.main = Object.assign({}, DEFAULT_MAIN); };
   fixMain();
 
   let loaded = false, guildRoster = null;
@@ -13012,6 +13352,12 @@ onAuthStateChanged(auth, user => {
     return out;
   }
   window._wowOnUserReady = async () => {
+    // Friends start with no character (the built-in default is the owner's)
+    // and get the "enter your character" prompt instead.
+    if (isFriendEd() && !state.updatedAt && state.main && state.main.name === DEFAULT_MAIN.name) {
+      state.main = null;
+      loadAll();
+    }
     if (!window._fbLoadWow) return;
     let cloud = null;
     try { cloud = await window._fbLoadWow(); } catch (e) { return; }
@@ -13217,12 +13563,14 @@ onAuthStateChanged(auth, user => {
 
   async function loadMain() {
     if (!state.main) {
-      $('wow-main').innerHTML = '<div class="wow-note">Enter your character above to get started.</div>';
+      $('wow-main').innerHTML = '<div class="wow-note">Pick your character with Main in the Guild card, or enter it above.</div>';
       $('wow-setup').style.display = '';
       return null;
     }
     try {
+      const asked = state.main;
       const d = await api({ action: 'character', name: state.main.name, realm: state.main.realm || '', surname: state.main.surname || '' });
+      if (state.main !== asked) return null; // main changed meanwhile (e.g. reset for a friend)
       if (!state.main.realm && d.realmSlug) { state.main.realm = d.realmSlug; }
       charCache[keyOf(state.main)] = d;
       snap(state.main, d.level, d.itemLevel, d.achievementPoints);
@@ -13233,7 +13581,7 @@ onAuthStateChanged(auth, user => {
       $('wow-chars-updated').textContent = asOfNow();
       return d;
     } catch (e) {
-      $('wow-main').innerHTML = errorNote(e, state.main.name);
+      if (state.main) $('wow-main').innerHTML = errorNote(e, state.main.name);
       return null;
     }
   }
@@ -13329,10 +13677,12 @@ onAuthStateChanged(auth, user => {
     el.className = 'wow-guild-list';
     el.innerHTML = '<div class="wow-guild-scroll">' + guildRoster.members.map(m => {
       const isMain = same(m, state.main), isTracked = state.tracked.some(t => same(t, m));
-      const btn = isMain ? '<span class="wow-row-pace">you</span>'
-        : isTracked ? '<span class="wow-row-pace">tracked</span>'
-        : state.autoGuild ? '<span class="wow-row-pace">auto</span>'
-        : '<button class="wow-icon-btn" data-name="' + esc(m.name) + '" data-surname="' + esc(m.surname || '') + '" data-realm="' + esc(m.realmSlug) + '" data-href="' + esc(m.href || '') + '">Track</button>';
+      // One tap to track or untrack, one tap to make this character your main.
+      const data = ' data-name="' + esc(m.name) + '" data-surname="' + esc(m.surname || '') + '" data-realm="' + esc(m.realmSlug) + '" data-href="' + esc(m.href || '') + '"';
+      const trackBtn = state.autoGuild && !isTracked ? '<span class="wow-row-pace">auto</span>'
+        : '<button class="wow-icon-btn' + (isTracked ? ' on' : '') + '" data-act="track"' + data + ' title="' + (isTracked ? 'Stop tracking' : 'Track this member') + '">' + (isTracked ? 'Tracking' : 'Track') + '</button>';
+      const btn = isMain ? '<span class="wow-guild-acts"><span class="wow-row-pace">your main</span></span>'
+        : '<span class="wow-guild-acts">' + trackBtn + '<button class="wow-icon-btn" data-act="main"' + data + ' title="Make this your main character">Main</button></span>';
       const rank = m.rank === 0 ? 'GM' : 'rank ' + esc(m.rank);
       const seen = lastSeen[seenKey(m)];
       const seenTxt = seen ? ' · ' + esc(ago(seen).replace(' min ago', 'm ago')).replace(' ago', '<span class="wow-ago"> ago</span>') : '';
@@ -13340,16 +13690,37 @@ onAuthStateChanged(auth, user => {
       return '<div class="wow-row wow-guild-row"><span class="wow-row-name">' + dot + esc(m.name) + (m.surname ? ' ' + esc(m.surname) : '') + '<small>' + esc(m.className) + '<span class="wow-rank-sm"> · ' + (m.rank === 0 ? 'GM' : 'R' + esc(m.rank)) + '</span>' + seenTxt + '</small></span>'
         + '<span class="wow-row-lvl">Lv ' + esc(m.level || '?') + '</span><span class="wow-row-pace wow-row-rank">' + (m.rank === 0 ? 'GM' : 'rank ' + esc(m.rank)) + '</span>' + btn + '</div>';
     }).join('') + '</div>';
-    el.querySelectorAll('button[data-name]').forEach(b => b.addEventListener('click', () => {
-      state.tracked.push({ name: b.dataset.name, surname: b.dataset.surname, realm: b.dataset.realm, href: b.dataset.href });
+    el.querySelectorAll('button[data-act]').forEach(b => b.addEventListener('click', () => {
+      const c = { name: b.dataset.name, surname: b.dataset.surname, realm: b.dataset.realm, href: b.dataset.href };
+      if (b.dataset.act === 'main') { setMain(c); return; }
+      const i = state.tracked.findIndex(t => same(t, c));
+      if (i >= 0) state.tracked.splice(i, 1); else state.tracked.push(c);
       save(true); renderGuild(); loadTracked();
     }));
+  }
+
+  // Make a guild member your main. They leave the tracked list (the main is
+  // always shown), and the page reloads around them. Saved per user.
+  function setMain(c) {
+    state.main = { name: c.name, realm: c.realm || '', surname: c.surname || '' };
+    state.tracked = state.tracked.filter(t => !same(t, state.main));
+    save(true);
+    $('wow-setup').style.display = 'none';
+    $('wow-main').innerHTML = '<span class="digest-loading">Loading...</span>';
+    loadAll();
   }
 
   async function loadGuild(mainData) {
     const el = $('wow-guild-list');
     $('wow-guild-auto').checked = !!state.autoGuild;
     const note = html => { el.innerHTML = html; };
+    if (!mainData && !state.main) {
+      // No main yet (a friend's first visit): show the default guild's roster
+      // so they can pick their character with the Main button.
+      try { mainData = charCache[keyOf(DEFAULT_MAIN)] || await api({ action: 'character', name: DEFAULT_MAIN.name, realm: DEFAULT_MAIN.realm || '', surname: DEFAULT_MAIN.surname || '' }); }
+      catch (_) { mainData = null; }
+      if (state.main) return; // they picked one while this loaded
+    }
     if (!mainData) { note('<div class="wow-note">Your guild appears here once your character loads.</div>'); return; }
     if (!mainData.guild) { note('<div class="wow-note">' + esc(mainData.name) + ' is not in a guild.</div>'); guildRoster = null; return; }
     try {
