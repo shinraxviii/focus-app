@@ -3607,6 +3607,59 @@
   .wow-finish-i b { font-weight: 600; font-variant-numeric: tabular-nums; }
   .wow-finish-n { color: var(--text-muted); margin-right: 6px; }
   .wow-recap-foot { font-size: 9px; color: var(--text-muted); margin-top: 10px; }
+  /* Head-to-head */
+  .wow-vs-pick { gap: 6px; }
+  .wow-vs-pick .standings-select { max-width: 150px; padding: 5px 24px 5px 8px; font-size: 10px; }
+  .wow-vs-head { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; }
+  .wow-vs-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .wow-vs-who.r { flex-direction: row-reverse; text-align: right; }
+  .wow-vs-who img, .wow-vs-who .wow-vs-ph { width: 40px; height: 40px; border-radius: 8px; flex: none; border: 2px solid var(--vs-c); object-fit: cover; }
+  .wow-vs-ph { display: flex; align-items: center; justify-content: center; background: var(--surface2); color: var(--text-muted); font-size: 16px; }
+  .wow-vs-name { font-size: 14px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wow-vs-sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wow-vs-score { font-size: 22px; color: var(--text-muted); font-variant-numeric: tabular-nums; text-align: center; line-height: 1.1; }
+  .wow-vs-score small { display: block; font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .wow-vs-score .lead { font-weight: 600; color: var(--text); }
+  .wow-vs-tally { font-size: 10px; color: var(--text-muted); text-transform: none; letter-spacing: 0; margin-left: 8px; }
+  .wow-vs-stat { display: grid; grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr); align-items: center; gap: 8px; padding: 3px 0; font-size: 11px; }
+  .wow-vs-lbl { text-align: center; color: var(--text-muted); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wow-vs-side { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .wow-vs-side.l { flex-direction: row-reverse; }
+  .wow-vs-bar { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; display: flex; }
+  .wow-vs-side.l .wow-vs-bar { justify-content: flex-end; }
+  .wow-vs-bar i { display: block; height: 100%; background: var(--vs-c); opacity: 0.35; border-radius: 4px; }
+  .wow-vs-side.win .wow-vs-bar i { opacity: 1; }
+  .wow-vs-v { min-width: 44px; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+  .wow-vs-side.l .wow-vs-v { text-align: right; }
+  .wow-vs-side.win .wow-vs-v { color: var(--text); font-weight: 600; }
+  .wow-vs-gear { display: grid; grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr); gap: 4px 8px; font-size: 11px; }
+  .wow-vs-row { display: contents; }
+  .wow-vs-slot { text-align: center; color: var(--text-muted); font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em; align-self: center; }
+  .wow-vs-item { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 6px; border-radius: 6px; border: 1px solid transparent; cursor: default; }
+  .wow-vs-item.l { flex-direction: row-reverse; text-align: right; }
+  .wow-vs-item span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wow-vs-item .wow-gear-icon { margin: 0; flex: none; }
+  .wow-vs-item.win { background: var(--surface2); border-color: var(--vs-c); }
+  .wow-vs-item.none { color: var(--text-muted); font-style: italic; }
+  /* Wardrobe mix */
+  .wow-ward-row { display: grid; grid-template-columns: 18px 130px minmax(0, 1fr) 240px; align-items: center; gap: 10px; padding: 5px 0; font-size: 11px; border-bottom: 1px solid var(--border); }
+  .wow-ward-n { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .wow-ward-name { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wow-ward-bar { display: flex; height: 12px; border-radius: 4px; overflow: hidden; background: var(--surface2); gap: 1px; }
+  .wow-ward-bar i { display: block; height: 100%; }
+  .wow-ward-txt { color: var(--text-muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+  .wow-ward-txt b { font-weight: 600; }
+  .wow-qbar-POOR { background: #9d9d9d; } .wow-qbar-COMMON { background: #e4e4e4; } .wow-qbar-UNCOMMON { background: #1eff00; }
+  .wow-qbar-RARE { background: #0070dd; } .wow-qbar-EPIC { background: #a335ee; } .wow-qbar-LEGENDARY { background: #ff8000; }
+  html.light .wow-qbar-COMMON { background: #c9c9c9; } html.light .wow-qbar-UNCOMMON { background: #12a000; }
+  .wow-ward-key { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 9px; color: var(--text-muted); margin-top: 8px; }
+  .wow-ward-key i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  .wow-twins { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+  .wow-twin { display: flex; align-items: center; gap: 8px; background: var(--surface2); border-radius: 8px; padding: 7px 9px; font-size: 11px; min-width: 0; cursor: default; }
+  .wow-twin .wow-gear-icon { margin: 0; flex: none; width: 28px; height: 28px; }
+  .wow-twin-t { min-width: 0; }
+  .wow-twin-t > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wow-twin-w { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
   @media (max-width: 599px) {
     .wow-setup { grid-template-columns: 1fr; }
     .wow-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -3622,6 +3675,22 @@
     .wow-change { grid-template-columns: 1fr; gap: 2px; }
     .wow-awards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     #wow-recap-card .digest-card-header { flex-wrap: wrap; gap: 8px; }
+    #wow-vs-card .digest-card-header { flex-wrap: wrap; gap: 8px; }
+    .wow-vs-pick { width: 100%; }
+    .wow-vs-pick .standings-select { flex: 1; max-width: none; min-width: 0; }
+    .wow-vs-head { gap: 8px; }
+    .wow-vs-who, .wow-vs-who.r { flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+    .wow-vs-name { font-size: 12px; max-width: 100%; }
+    .wow-vs-stat { grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr); gap: 6px; }
+    .wow-vs-v { min-width: 34px; }
+    /* Phone: each slot is its own row, slot name on top, the two items below. */
+    .wow-vs-gear { display: block; }
+    .wow-vs-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px 6px; }
+    .wow-vs-slot { grid-column: 1 / -1; order: -1; text-align: left; margin-top: 6px; }
+    .wow-vs-item.l { flex-direction: row; text-align: left; }
+    .wow-ward-row { grid-template-columns: 14px minmax(0, 1fr) 2fr; gap: 4px 8px; }
+    .wow-ward-txt { grid-column: 2 / -1; }
+    .wow-twins { grid-template-columns: 1fr; }
     .wow-ago { display: none; }
     .wow-rank-sm { display: inline; margin-left: 0; }
     .wow-guild-row .wow-row-name small { display: block; margin: 1px 0 0; overflow: hidden; text-overflow: ellipsis; }
@@ -4454,6 +4523,26 @@ onAuthStateChanged(auth, async user => {
         </span>
       </div>
       <div id="wow-recap"><span class="digest-loading">Loading...</span></div>
+    </div>
+
+    <div data-friends class="digest-card full-width" id="wow-vs-card">
+      <div class="digest-card-header">
+        <span class="digest-card-title">Head-to-head</span>
+        <span class="wow-header-right wow-vs-pick">
+          <select id="wow-vs-a" class="standings-select" aria-label="First character"></select>
+          <span class="wow-amp">vs</span>
+          <select id="wow-vs-b" class="standings-select" aria-label="Second character"></select>
+        </span>
+      </div>
+      <div id="wow-vs"><span class="digest-loading">Loading...</span></div>
+    </div>
+
+    <div data-friends class="digest-card full-width" id="wow-wardrobe-card">
+      <div class="digest-card-header">
+        <span class="digest-card-title">Wardrobe mix</span>
+        <span class="digest-card-updated" id="wow-wardrobe-updated"></span>
+      </div>
+      <div id="wow-wardrobe"><span class="digest-loading">Loading...</span></div>
     </div>
 
     <div data-friends class="digest-card" id="wow-guild-card">
@@ -13430,22 +13519,23 @@ onAuthStateChanged(auth, async user => {
   // Mouse pointers get hover tooltips; touch and pen get tap-to-toggle. Pointer
   // events tell the two apart per interaction, so a phone or tablet that claims
   // (hover: hover), or a touchscreen laptop, still works both ways.
-  const mainEl = $('wow-chars-card');
   let lastPointer = 'mouse';
+  const TIP_SEL = '[data-gi]';
+  for (const mainEl of ['wow-chars-card', 'wow-vs-card', 'wow-wardrobe-card'].map($)) {
   mainEl.addEventListener('pointerdown', e => { lastPointer = e.pointerType || 'touch'; });
   mainEl.addEventListener('pointerover', e => {
     if (e.pointerType !== 'mouse') return;
-    const r = e.target.closest('.wow-gear-row');
+    const r = e.target.closest(TIP_SEL);
     if (r && r !== tipRow) showTip(r, e.clientX, e.clientY);
   });
   mainEl.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && tipRow) placeTip(e.clientX, e.clientY); });
   mainEl.addEventListener('pointerout', e => {
     if (e.pointerType !== 'mouse') return;
-    const r = e.target.closest('.wow-gear-row');
+    const r = e.target.closest(TIP_SEL);
     if (r && !r.contains(e.relatedTarget)) hideTip();
   });
   mainEl.addEventListener('click', e => {
-    const r = e.target.closest('.wow-gear-row');
+    const r = e.target.closest(TIP_SEL);
     if (!r || lastPointer === 'mouse') return;
     e.stopPropagation();   // keep the document handler below from closing it again
     if (r === tipRow) { hideTip(); return; }
@@ -13456,6 +13546,7 @@ onAuthStateChanged(auth, async user => {
       tip.style.top = (b.top - tip.offsetHeight - 8) + 'px';
     }
   });
+  }
   document.addEventListener('click', e => { if (tipRow && !(e.target.closest && e.target.closest('.wow-tip'))) hideTip(); });
   // Close a tapped tooltip once the page has really scrolled away, not on the
   // small settle scroll iOS can fire right after a tap.
@@ -13553,6 +13644,7 @@ onAuthStateChanged(auth, async user => {
     try { charCache[k] = await api(memberReq(c)); }
     catch (e) { charCache[k] = Object.assign({}, charCache[k], { name: c.name, error: true }); }
     if (openKey === k) renderTracked();
+    renderWardrobe();
   }
 
   async function loadTracked() {
@@ -14056,10 +14148,161 @@ onAuthStateChanged(auth, async user => {
       + (r.finish.length ? '<div class="wow-section-label wow-changes-h">Race to ' + MAX_LEVEL + '</div><div class="wow-finish">' + r.finish.map((x, i) => '<span class="wow-finish-i"><span class="wow-finish-n">' + (i + 1) + '</span>' + who([x.p]) + ' <b>' + esc(etaText(x.e)) + '</b></span>').join('') + '</div>' : '')
       + '<div class="wow-recap-foot">Based on what Focus saw each time this tab loaded. Gear changes count from the first time a friend\'s gear was seen.</div>';
   }
-  function renderBoards() { renderRace(); renderRecap(); }
+  // ── Head-to-head: any two characters, stat by stat and slot by slot ──
+  const QRANK = { POOR: 0, COMMON: 1, UNCOMMON: 2, RARE: 3, EPIC: 4, LEGENDARY: 5 };
+  const COSMETIC = /^(SHIRT|TABARD|AMMO)$/;   // left out of gear comparisons
+  const hasGear = k => !!(charCache[k] && charCache[k].gear && !charCache[k].error);
+  // Everyone you can compare: your main, tracked friends, then auto-tracked guild mates.
+  function vsPool() {
+    const list = roster();
+    for (const c of trackedList()) {
+      const k = keyOf(c);
+      if (!list.some(r => r.k === k)) list.push({ c, k, name: nameOf(c), color: 'var(--text-muted)' });
+    }
+    return list;
+  }
+  const VS_KEY = 'focus-wow-vs';
+  let vsPick = (() => { try { return JSON.parse(localStorage.getItem(VS_KEY)) || {}; } catch (e) { return {}; } })();
+  const vsLoading = {};
+  async function ensureGear(r) {
+    if (hasGear(r.k) || vsLoading[r.k]) return;
+    vsLoading[r.k] = true;
+    try { charCache[r.k] = Object.assign({}, charCache[r.k], await api(memberReq(r.c))); }
+    catch (e) { charCache[r.k] = Object.assign({}, charCache[r.k], { name: r.c.name, error: true }); }
+    vsLoading[r.k] = false;
+    renderVersus(); renderWardrobe();
+  }
+  function pickVersus(side, k) {
+    vsPick[side] = k;
+    try { localStorage.setItem(VS_KEY, JSON.stringify(vsPick)); } catch (e) {}
+    renderVersus();
+  }
+  // Better item: higher quality, then item level, then required level. 0 = even.
+  function itemCmp(x, y) {
+    if (!x || !y) return x ? 1 : y ? -1 : 0;
+    const q = (QRANK[x.quality] || 0) - (QRANK[y.quality] || 0);
+    if (q) return q;
+    const il = (x.itemLevel || 0) - (y.itemLevel || 0);
+    if (il) return il;
+    return (x.requiredLevel || 0) - (y.requiredLevel || 0);
+  }
+  function renderVersus() {
+    const el = $('wow-vs');
+    if (!el) return;
+    const pool = vsPool();
+    if (pool.length < 2) { el.innerHTML = '<div class="wow-note">Track a friend in the Characters card to compare characters here.</div>'; $('wow-vs-a').innerHTML = $('wow-vs-b').innerHTML = ''; return; }
+    const find = k => pool.find(r => r.k === k);
+    let A = find(vsPick.a) || pool[0];
+    let B = find(vsPick.b);
+    if (!B || B.k === A.k) B = pool.find(r => r.k !== A.k && hasGear(r.k)) || pool.find(r => r.k !== A.k);
+    const opts = sel => pool.map(r => '<option value="' + esc(r.k) + '"' + (r.k === sel.k ? ' selected' : '') + '>' + esc(r.name) + (r.c.surname ? ' ' + esc(r.c.surname) : '') + '</option>').join('');
+    $('wow-vs-a').innerHTML = opts(A);
+    $('wow-vs-b').innerHTML = opts(B);
+    const a = charCache[A.k], b = charCache[B.k];
+    for (const [r, d] of [[A, a], [B, b]]) {
+      if (d && d.error && !d.gear) { el.innerHTML = '<div class="wow-note">Could not load ' + esc(r.name) + ' from Battle.net right now.</div>'; return; }
+    }
+    if (!hasGear(A.k) || !hasGear(B.k)) { ensureGear(A); ensureGear(B); el.innerHTML = '<span class="digest-loading">Loading...</span>'; return; }
+    const ca = A.color === 'var(--text-muted)' ? 'var(--race-1)' : A.color;
+    let cb = B.color === 'var(--text-muted)' ? 'var(--race-2)' : B.color;
+    if (cb === ca) cb = 'var(--race-2)';
+
+    // Stats: only ones both share under the same name (Mana vs Rage is no contest).
+    const rows = [];
+    rows.push({ l: 'Level', x: a.level, y: b.level });
+    if (a.itemLevel != null && b.itemLevel != null) rows.push({ l: 'Item level', x: a.itemLevel, y: b.itemLevel });
+    const bs = {};
+    for (const s of b.stats || []) bs[s.key + '|' + s.label] = s;
+    for (const s of (a.stats || []).slice(0, 12)) {
+      const t = bs[s.key + '|' + s.label];
+      if (t && s.value != null && t.value != null) rows.push({ l: s.label, x: Number(s.value), y: Number(t.value), pct: s.pct });
+    }
+    let sa = 0, sb = 0;
+    const fmt = (v, pct) => pct ? v + '%' : Number(v).toLocaleString();
+    const statHtml = rows.map(r => {
+      const max = Math.max(r.x, r.y, 0) || 1, wa = r.x > r.y, wb = r.y > r.x;
+      if (wa) sa++; if (wb) sb++;
+      const side = (v, w, cls, c) => '<div class="wow-vs-side ' + cls + (w ? ' win' : '') + '" style="--vs-c:' + c + '"><span class="wow-vs-v">' + esc(fmt(v, r.pct)) + '</span><span class="wow-vs-bar"><i style="width:' + Math.max(2, Math.round(Math.max(v, 0) / max * 100)) + '%"></i></span></div>';
+      return '<div class="wow-vs-stat">' + side(r.x, wa, 'l', ca) + '<span class="wow-vs-lbl">' + esc(r.l) + '</span>' + side(r.y, wb, 'r', cb) + '</div>';
+    }).join('');
+
+    // Gear: slot by slot, in the order the first character wears it.
+    const ga = gearOf(a), gb = gearOf(b);
+    const slots = [];
+    for (const g of ga.concat(gb)) if (!COSMETIC.test(g.slotType || '') && !slots.some(s => s.t === g.slotType)) slots.push({ t: g.slotType, name: g.slot });
+    let ga_w = 0, gb_w = 0, even = 0;
+    const item = (g, d, r, cls, win, c) => {
+      if (!g) return '<div class="wow-vs-item none ' + cls + '"><span>Empty</span></div>';
+      const gi = gearOf(d).indexOf(g);
+      return '<div class="wow-vs-item ' + cls + (win ? ' win' : '') + '" style="--vs-c:' + c + '" data-ck="' + esc(r.k) + '" data-gi="' + gi + '">'
+        + (escUrl(g.icon) ? '<img class="wow-gear-icon wow-qb-' + esc(g.quality) + '" src="' + escUrl(g.icon) + '" alt="" loading="lazy">' : '')
+        + '<span class="wow-q-' + esc(g.quality) + '">' + esc(g.name) + '</span></div>';
+    };
+    const gearHtml = slots.map(s => {
+      const x = ga.find(g => g.slotType === s.t), y = gb.find(g => g.slotType === s.t);
+      const c = itemCmp(x, y);
+      if (c > 0) ga_w++; else if (c < 0) gb_w++; else even++;
+      return '<div class="wow-vs-row">' + item(x, a, A, 'l', c > 0, ca) + '<span class="wow-vs-slot">' + esc(s.name) + '</span>' + item(y, b, B, 'r', c < 0, cb) + '</div>';
+    }).join('');
+
+    const who = (d, r, cls, c) => '<div class="wow-vs-who ' + cls + '" style="--vs-c:' + c + '">'
+      + (escUrl(d.avatar) ? '<img src="' + escUrl(d.avatar) + '" alt="" loading="lazy">' : '<div class="wow-vs-ph">' + esc((d.name || '?')[0]) + '</div>')
+      + '<div style="min-width:0;max-width:100%"><div class="wow-vs-name">' + esc(d.name || r.name) + '</div><div class="wow-vs-sub">Lv ' + esc(d.level) + ' ' + esc(d.className || '') + '</div></div></div>';
+    const tA = sa + ga_w, tB = sb + gb_w;
+    el.innerHTML = '<div class="wow-vs-head">' + who(a, A, 'l', ca)
+      + '<div class="wow-vs-score"><span class="' + (tA > tB ? 'lead' : '') + '">' + tA + '</span> – <span class="' + (tB > tA ? 'lead' : '') + '">' + tB + '</span><small>Wins</small></div>'
+      + who(b, B, 'r', cb) + '</div>'
+      + '<div class="wow-section-label">Stats<span class="wow-vs-tally">' + sa + ' – ' + sb + '</span></div>' + statHtml
+      + (slots.length ? '<div class="wow-section-label">Gear<span class="wow-vs-tally">' + ga_w + ' – ' + gb_w + (even ? ', ' + even + ' even' : '') + '</span></div><div class="wow-vs-gear">' + gearHtml + '</div>' : '')
+      + '<div class="wow-recap-foot">A slot goes to the better item: higher quality first, then item level, then required level. Shirts, tabards and ammo are left out. Tap or hover an item for its tooltip.</div>';
+  }
+
+  // ── Wardrobe mix: everyone's gear by quality, and items friends share ──
+  const QORDER = ['LEGENDARY', 'EPIC', 'RARE', 'UNCOMMON', 'COMMON', 'POOR'];
+  const QNAME = { LEGENDARY: 'legendary', EPIC: 'epic', RARE: 'rare', UNCOMMON: 'green', COMMON: 'white', POOR: 'gray' };
+  function renderWardrobe() {
+    const el = $('wow-wardrobe');
+    if (!el) return;
+    const people = vsPool().filter(r => hasGear(r.k)).map(r => {
+      const gear = gearOf(charCache[r.k]).filter(g => !COSMETIC.test(g.slotType || ''));
+      const n = {};
+      for (const g of gear) n[g.quality] = (n[g.quality] || 0) + 1;
+      const score = gear.reduce((t, g) => t + (QRANK[g.quality] || 0), 0);
+      return Object.assign({}, r, { gear, n, score, avg: gear.length ? score / gear.length : 0 });
+    }).filter(p => p.gear.length).sort((x, y) => y.avg - x.avg || y.score - x.score);
+    $('wow-wardrobe-updated').textContent = people.length ? people.length + (people.length === 1 ? ' character' : ' characters') : '';
+    if (!people.length) { el.innerHTML = '<span class="digest-loading">Loading...</span>'; return; }
+    const sw = p => '<i class="wow-sw" style="background:' + p.color + '"></i>' + esc(p.name);
+    const bars = people.map((p, i) => '<div class="wow-ward-row"><span class="wow-ward-n">' + (i + 1) + '</span><span class="wow-ward-name">' + sw(p) + '</span>'
+      + '<span class="wow-ward-bar" title="' + esc(p.gear.length + ' slots') + '">' + QORDER.filter(q => p.n[q]).map(q => '<i class="wow-qbar-' + q + '" style="flex:' + p.n[q] + '" title="' + p.n[q] + ' ' + QNAME[q] + '"></i>').join('') + '</span>'
+      + '<span class="wow-ward-txt">' + QORDER.filter(q => p.n[q]).map(q => '<b class="wow-q-' + q + '">' + p.n[q] + '</b> ' + QNAME[q]).join(' · ') + '</span></div>').join('');
+    const used = QORDER.filter(q => people.some(p => p.n[q]));
+    const key = '<div class="wow-ward-key">' + used.map(q => '<span><i class="wow-qbar-' + q + '"></i>' + QNAME[q] + '</span>').join('') + '<span>Ranked by average quality per slot</span></div>';
+
+    // Gear twins: the same item equipped by two or more people.
+    const byId = {};
+    for (const p of people) for (const g of p.gear) {
+      if (!g.id) continue;
+      const t = byId[g.id] || (byId[g.id] = { g, owner: p, who: [] });
+      if (!t.who.some(w => w.k === p.k)) t.who.push(p);
+    }
+    const twins = Object.values(byId).filter(t => t.who.length > 1)
+      .sort((x, y) => y.who.length - x.who.length || (QRANK[y.g.quality] || 0) - (QRANK[x.g.quality] || 0)).slice(0, 12);
+    const twinHtml = twins.length
+      ? '<div class="wow-twins">' + twins.map(t => '<div class="wow-twin" data-ck="' + esc(t.owner.k) + '" data-gi="' + gearOf(charCache[t.owner.k]).indexOf(t.g) + '">'
+        + (escUrl(t.g.icon) ? '<img class="wow-gear-icon wow-qb-' + esc(t.g.quality) + '" src="' + escUrl(t.g.icon) + '" alt="" loading="lazy">' : '')
+        + '<div class="wow-twin-t"><div class="wow-q-' + esc(t.g.quality) + '">' + esc(t.g.name) + '</div><div class="wow-twin-w">' + t.who.map(sw).join(' <span class="wow-amp">&amp;</span> ') + '</div></div></div>').join('') + '</div>'
+      : '<div class="wow-note">No one is wearing the same item right now.</div>';
+    el.innerHTML = bars + key
+      + (people.length > 1 ? '<div class="wow-section-label">Gear twins</div>' + twinHtml : '')
+      + '<div class="wow-recap-foot">Covers your main and tracked friends. Auto-tracked guild mates join once you open their card or pick them in Head-to-head.</div>';
+  }
+  function renderBoards() { renderRace(); renderRecap(); renderVersus(); renderWardrobe(); }
   $('wow-race-metric').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { raceMetric = b.dataset.m; renderRace(); } });
   $('wow-race-proj').addEventListener('click', () => { raceProject = !raceProject; renderRace(); });
   $('wow-race-range').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { raceRange = +b.dataset.r; renderRace(); } });
+  $('wow-vs-a').addEventListener('change', e => pickVersus('a', e.target.value));
+  $('wow-vs-b').addEventListener('change', e => pickVersus('b', e.target.value));
   $('wow-recap-week').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { recapWeek = +b.dataset.w; renderRecap(); } });
   $('wow-recap-copy').addEventListener('click', async () => {
     if (!lastRecap) return;
