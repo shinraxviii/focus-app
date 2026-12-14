@@ -3590,6 +3590,37 @@
   .wow-race-ctrl .wow-race-key { margin-left: auto; }
   .wow-stand-sub { color: var(--text-muted); font-size: 9px; }
   .wow-race-guide { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 2 3; }
+  /* Days per level: sequential blue, more days = more ink. Dark mode steps from the
+     surface up to bright so slow levels still stand out. */
+  #subtab-wow { --lvd-0: #0f4a96; --lvd-1: #1b64be; --lvd-2: #338ced; --lvd-3: #6aabf1; --lvd-4: #b6d5f8; --lvd-ink-lo: #ffffff; --lvd-ink-hi: #0b0b0b; --lvd-name: 132px; --lvd-cell: 24px; }
+  html.light #subtab-wow { --lvd-0: #b6d5f8; --lvd-1: #6aabf1; --lvd-2: #257de0; --lvd-3: #1b64be; --lvd-4: #0e3d7e; --lvd-ink-lo: #0b0b0b; --lvd-ink-hi: #ffffff; }
+  #wow-lvd-tip { white-space: normal; width: max-content; max-width: 240px; line-height: 1.5; }
+  .wow-lvd-facts { font-size: 11px; color: var(--text-muted); line-height: 1.7; margin-bottom: 10px; }
+  .wow-lvd-facts b { color: var(--text); font-weight: 600; }
+  #wow-lvdays-card { min-width: 0; }   /* let the grid scroll inside the card instead of widening it */
+  .wow-lvd-wrap { position: relative; max-width: 100%; }
+  .wow-lvd-scroll { overflow-x: auto; padding-bottom: 4px; }
+  .wow-lvd-grid { display: grid; gap: 2px; width: max-content; align-items: center; }
+  .wow-lvd-name { position: sticky; left: 0; z-index: 1; background: var(--surface); font-size: 11px; color: var(--text); display: flex; align-items: center; gap: 0; padding-right: 8px; height: var(--lvd-cell); white-space: nowrap; overflow: hidden; }
+  .wow-lvd-name small { display: block; font-size: 9px; color: var(--text-muted); line-height: 1.1; }
+  .wow-lvd-name > span { line-height: 1.15; overflow: hidden; text-overflow: ellipsis; }
+  .wow-lvd-h { font-size: 9px; color: var(--text-muted); text-align: center; font-variant-numeric: tabular-nums; }
+  .wow-lvd-name.wow-lvd-h { text-align: left; text-transform: uppercase; letter-spacing: 0.08em; height: auto; }
+  .wow-lvd-c { position: relative; width: var(--lvd-cell); height: var(--lvd-cell); border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-style: normal; font-variant-numeric: tabular-nums; cursor: default; box-sizing: border-box; }
+  .wow-lvd-c.empty { background: var(--surface2); opacity: 0.45; }
+  .wow-lvd-c.b0 { background: var(--lvd-0); color: var(--lvd-ink-lo); }
+  .wow-lvd-c.b1 { background: var(--lvd-1); color: var(--lvd-ink-lo); }
+  .wow-lvd-c.b2 { background: var(--lvd-2); color: #ffffff; }
+  .wow-lvd-c.b3 { background: var(--lvd-3); color: var(--lvd-ink-hi); }
+  .wow-lvd-c.b4 { background: var(--lvd-4); color: var(--lvd-ink-hi); }
+  .wow-lvd-c[data-l] { cursor: pointer; }
+  .wow-lvd-c.est::after { content: ''; position: absolute; top: 2px; right: 2px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.8; }
+  .wow-lvd-c.now { outline: 1.5px dashed var(--text); outline-offset: -1.5px; opacity: 0.75; }
+  .wow-lvd-key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 9px; color: var(--text-muted); }
+  .wow-lvd-key span { display: inline-flex; align-items: center; gap: 5px; }
+  .wow-lvd-key .wow-lvd-c { width: 14px; height: 14px; border-radius: 3px; }
+  .wow-lvd-key .wow-lvd-c.est::after { top: 1px; right: 1px; width: 3px; height: 3px; }
+  @media (max-width: 599px) { #subtab-wow { --lvd-name: 96px; --lvd-cell: 22px; } }
   .wow-race-tip { position: absolute; display: none; pointer-events: none; z-index: 3; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: 10px; color: var(--text); white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,0.25); }
   .wow-race-tip.show { display: block; }
   .wow-race-tip-h { color: var(--text-muted); font-size: 9px; margin-bottom: 4px; }
@@ -4526,6 +4557,14 @@ onAuthStateChanged(auth, async user => {
         <span class="wow-race-key"><i class="wow-race-key-gem"></i>new epic <i class="wow-race-key-mile">10</i>every 10 levels</span></div>
       <div class="wow-race-chart" id="wow-race-chart"></div>
       <div id="wow-race-table"></div>
+    </div>
+
+    <div data-friends class="digest-card full-width" id="wow-lvdays-card">
+      <div class="digest-card-header">
+        <span class="digest-card-title">Days per level</span>
+        <span class="digest-card-updated" id="wow-lvdays-updated"></span>
+      </div>
+      <div id="wow-lvdays"><span class="digest-loading">Loading...</span></div>
     </div>
 
     <div data-friends class="digest-card full-width" id="wow-recap-card">
@@ -14349,7 +14388,133 @@ onAuthStateChanged(auth, async user => {
       + (people.length > 1 ? '<div class="wow-section-label">Gear twins</div>' + twinHtml : '')
       + '<div class="wow-recap-foot">Covers your main and tracked friends. Auto-tracked guild mates join once you open their card or pick them in Head-to-head.</div>';
   }
-  function renderBoards() { renderRace(); renderRecap(); renderVersus(); renderWardrobe(); }
+  // ── Days per level ──
+  // How long each person spent at each level, read from the snapshots. A snapshot
+  // is saved when Focus sees a change, so "reached level N" means the first load
+  // that showed it. Several levels gained between two loads share that gap evenly
+  // and are marked estimated. The first level Focus ever saw for someone is left
+  // out (when they reached it is unknown); the current level counts up as in progress.
+  const LVD_BINS = [1, 2, 4, 7];   // day thresholds: five shades, <1, 1–2, 2–4, 4–7, 7+
+  const lvdBin = d => { let i = 0; while (i < LVD_BINS.length && d >= LVD_BINS[i]) i++; return i; };
+  const lvdNum = d => d < 1 ? '<1' : String(Math.round(d));
+  const dayWord = d => { const r = d < 10 ? Math.round(d * 10) / 10 : Math.round(d); return r + (r === 1 ? ' day' : ' days'); };
+  function levelDays(k) {
+    const out = {};
+    let cur = null, at = null, known = false;
+    for (const e of state.snaps[k] || []) {
+      const lv = e[1];
+      if (!lv) continue;
+      if (cur == null) { cur = lv; at = e[0]; continue; }
+      if (lv <= cur) continue;
+      if (known) {
+        const n = lv - cur, total = dayNum(e[0]) - dayNum(at);
+        for (let l = cur; l < lv; l++) out[l] = { days: total / n, est: n > 1, from: at, to: e[0], start: cur, end: lv, total };
+      }
+      cur = lv; at = e[0]; known = true;
+    }
+    if (cur != null && known) out[cur] = { days: dayNum(today()) - dayNum(at), now: true, from: at };
+    return out;
+  }
+  const median = a => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
+
+  let lvdData = null;
+  function renderLevelDays() {
+    const el = $('wow-lvdays');
+    if (!el) return;
+    const people = roster().map(r => Object.assign({}, r, { days: levelDays(r.k) }));
+    const levels = new Set();
+    for (const p of people) for (const l of Object.keys(p.days)) levels.add(+l);
+    if (!levels.size) {
+      el.innerHTML = '<div class="wow-note">This fills in as Focus sees people level up. Each level needs two sightings: when it was reached and when it was left.</div>';
+      $('wow-lvdays-updated').textContent = '';
+      return;
+    }
+    const lo = Math.min.apply(null, [...levels]), hi = Math.max.apply(null, [...levels]);
+    const cols = [];
+    for (let l = lo; l <= hi; l++) cols.push(l);
+    // The group row: the median of finished levels, so one slow or fast player
+    // doesn't swing it.
+    const group = {};
+    for (const l of cols) {
+      const v = people.map(p => p.days[l]).filter(x => x && !x.now).map(x => x.days);
+      if (v.length) group[l] = { days: median(v), n: v.length };
+    }
+    for (const p of people) {
+      const done = Object.entries(p.days).filter(([, x]) => !x.now);
+      p.avg = done.length ? done.reduce((s, [, x]) => s + x.days, 0) / done.length : null;
+      p.slow = done.length ? done.reduce((b, [l, x]) => (!b || x.days > b.days ? { l: +l, days: x.days } : b), null) : null;
+    }
+    // Talking points: the group's slowest three-level stretch and the fastest leveler.
+    let stretch = null;
+    for (let i = 0; i + 2 < cols.length; i++) {
+      const w = cols.slice(i, i + 3).map(l => group[l]);
+      if (w.some(x => !x)) continue;
+      const sum = w.reduce((s, x) => s + x.days, 0);
+      if (!stretch || sum > stretch.sum) stretch = { from: cols[i], to: cols[i + 2], sum };
+    }
+    const timed = people.filter(p => p.avg != null && Object.values(p.days).filter(x => !x.now).length >= 3);
+    const fastest = timed.slice().sort((a, b) => a.avg - b.avg)[0];
+    const facts = [];
+    if (stretch) facts.push('Slowest stretch for the group: <b>levels ' + stretch.from + '–' + stretch.to + '</b>, about ' + esc(dayWord(stretch.sum / 3)) + ' per level.');
+    if (fastest) facts.push('Quickest leveler: <b>' + esc(fastest.name) + '</b>, ' + esc(dayWord(fastest.avg)) + ' per level on average.');
+
+    const cell = (x, pi, l) => {
+      if (!x) return '<span class="wow-lvd-c empty"></span>';
+      return '<span class="wow-lvd-c b' + lvdBin(x.days) + (x.est ? ' est' : '') + (x.now ? ' now' : '') + '" data-p="' + pi + '" data-l="' + l + '">' + lvdNum(x.days) + '</span>';
+    };
+    const row = (label, sub, sw, items, pi) => '<div class="wow-lvd-name">' + (sw ? '<i class="wow-sw" style="background:' + sw + '"></i>' : '') + '<span>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span></div>'
+      + cols.map(l => cell(items[l], pi, l)).join('');
+    lvdData = { people, group };
+    $('wow-lvdays-updated').textContent = 'levels ' + lo + '–' + hi;
+    el.innerHTML = (facts.length ? '<div class="wow-lvd-facts">' + facts.join('<br>') + '</div>' : '')
+      + '<div class="wow-lvd-wrap"><div class="wow-lvd-scroll"><div class="wow-lvd-grid" style="grid-template-columns: var(--lvd-name) repeat(' + cols.length + ', var(--lvd-cell))">'
+      + '<div class="wow-lvd-name wow-lvd-h">Level</div>' + cols.map(l => '<span class="wow-lvd-h">' + l + '</span>').join('')
+      + row('Group', 'median', '', group, 'g')
+      + people.map((p, i) => row(esc(p.name), p.avg != null ? (p.avg < 10 ? p.avg.toFixed(1) : Math.round(p.avg)) + ' d/lvl' : '', p.color, p.days, i)).join('')
+      + '</div></div><div class="wow-race-tip" id="wow-lvd-tip"></div></div>'
+      + '<div class="wow-lvd-key">'
+      + ['under 1 day', '1–2', '2–4', '4–7', '7+ days'].map((t, i) => '<span><i class="wow-lvd-c b' + i + '"></i>' + t + '</span>').join('')
+      + '<span><i class="wow-lvd-c b2 est"></i>estimated</span><span><i class="wow-lvd-c b2 now"></i>in progress</span></div>'
+      + '<div class="wow-recap-foot">Days between the loads where Focus first saw each level. Levels gained between two loads share that time evenly (estimated). The first level Focus saw for someone is skipped, since when they reached it is unknown.</div>';
+  }
+  // Open on the most recent levels when the grid is wider than the card.
+  function lvdScrollEnd() { const sc = document.querySelector('#wow-lvdays .wow-lvd-scroll'); if (sc) sc.scrollLeft = sc.scrollWidth; }
+  function lvdTipText(pi, l) {
+    if (!lvdData) return '';
+    if (pi === 'g') {
+      const g = lvdData.group[l];
+      return '<div class="wow-race-tip-h">Level ' + l + ' · group</div>Median ' + esc(dayWord(g.days)) + '<br><span class="wow-amp">across ' + g.n + (g.n === 1 ? ' person' : ' people') + '</span>';
+    }
+    const p = lvdData.people[+pi], x = p && p.days[l];
+    if (!x) return '';
+    const head = '<div class="wow-race-tip-h"><i class="wow-sw" style="background:' + p.color + '"></i>' + esc(p.name) + ' · level ' + l + '</div>';
+    if (x.now) return head + 'At level ' + l + ' for ' + esc(dayWord(x.days)) + ' so far<br><span class="wow-amp">since ' + esc(shortDate(x.from)) + '</span>';
+    if (x.est) return head + 'About ' + esc(dayWord(x.days)) + '<br><span class="wow-amp">Levels ' + x.start + '→' + x.end + ' took ' + esc(dayWord(x.total)) + ' together (' + esc(shortDate(x.from)) + ' to ' + esc(shortDate(x.to)) + ')</span>';
+    return head + esc(dayWord(x.days)) + '<br><span class="wow-amp">' + esc(shortDate(x.from)) + ' to ' + esc(shortDate(x.to)) + '</span>';
+  }
+  (function () {
+    const el = $('wow-lvdays');
+    let shown = null;
+    const show = c => {
+      const tipEl = $('wow-lvd-tip'), wrap = c.closest('.wow-lvd-wrap');
+      if (!tipEl || !wrap) return;
+      tipEl.innerHTML = lvdTipText(c.dataset.p, +c.dataset.l);
+      tipEl.classList.add('show');
+      const w = wrap.getBoundingClientRect(), r = c.getBoundingClientRect(), tw = tipEl.offsetWidth;
+      let left = r.left - w.left + r.width / 2 - tw / 2;
+      left = Math.max(0, Math.min(w.width - tw, left));
+      tipEl.style.left = left + 'px';
+      tipEl.style.top = (r.bottom - w.top + 6) + 'px';
+      shown = c;
+    };
+    const hide = () => { const t = $('wow-lvd-tip'); if (t) t.classList.remove('show'); shown = null; };
+    el.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const c = e.target.closest('.wow-lvd-c[data-l]'); if (c) show(c); });
+    el.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && e.target.closest('.wow-lvd-c[data-l]') && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.wow-lvd-c[data-l]'))) hide(); });
+    el.addEventListener('click', e => { const c = e.target.closest('.wow-lvd-c[data-l]'); if (!c) { hide(); return; } if (c === shown) hide(); else show(c); });
+    el.addEventListener('scroll', hide, true);
+  })();
+
+  function renderBoards() { renderRace(); renderLevelDays(); lvdScrollEnd(); renderRecap(); renderVersus(); renderWardrobe(); }
   $('wow-race-metric').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { raceMetric = b.dataset.m; renderRace(); } });
   $('wow-race-proj').addEventListener('click', () => { raceProject = !raceProject; renderRace(); });
   $('wow-race-range').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { raceRange = +b.dataset.r; renderRace(); } });
