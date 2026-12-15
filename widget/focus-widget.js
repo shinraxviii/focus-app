@@ -203,6 +203,7 @@ function parseDigest(md) {
 function tagTone(tag) {
   const t = String(tag || '').toLowerCase();
   if (/overdue|past due|urgent/.test(t)) return 'overdue';
+  if (/new task/.test(t)) return 'new'; // blue, as on the Focus Agents tab
   if (/action|due|needs/.test(t)) return 'today';
   if (/good|deal|paid|done|new/.test(t)) return 'good';
   return null;
@@ -296,6 +297,7 @@ const C = {
   text: new Color('#f2f2f5'),
   dim: new Color('#9a9aa6'),
   accent: new Color('#1e90ff'),
+  newTask: new Color('#8ab4f8'), // the Agents tab's blue for New task pills
   overdue: new Color('#ff4757'),
   today: new Color('#ffa502'),
   good: new Color('#2ed573'),
@@ -359,14 +361,14 @@ function badge(row, it) {
 }
 
 function toneColor(t) {
-  return t === 'overdue' ? C.overdue : t === 'today' ? C.today : t === 'good' ? C.good : C.dim;
+  return t === 'overdue' ? C.overdue : t === 'today' ? C.today : t === 'good' ? C.good : t === 'new' ? C.newTask : C.dim;
 }
 
 // A status pill like the digest's: tinted background, colored text.
 function pill(row, tag, tone) {
   const p = row.addStack();
   p.backgroundColor = tone === 'overdue' ? new Color('#ff4757', 0.18) : tone === 'today' ? new Color('#ffa502', 0.18)
-    : tone === 'good' ? new Color('#2ed573', 0.18) : new Color('#9a9aa6', 0.16);
+    : tone === 'good' ? new Color('#2ed573', 0.18) : tone === 'new' ? new Color('#8ab4f8', 0.18) : new Color('#9a9aa6', 0.16);
   p.cornerRadius = 7;
   p.setPadding(1, 6, 1, 6);
   const t = p.addText(tag);
