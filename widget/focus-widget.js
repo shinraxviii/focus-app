@@ -134,9 +134,14 @@ function parseDigest(md) {
   const lines = String(md || '').replace(/\r/g, '').split('\n');
   let last = null;
   const item = (n, body) => {
-    const m = body.match(/^\*\*(.+?)\*\*:?\s*(.*)$/) || body.match(/^([^:]{2,40}):\s+(.+)$/);
-    const label = m ? plain(m[1]).replace(/:$/, '') : null;
-    last = { type: 'item', n, label, text: plain(m ? m[2] : body) };
+    // "**Title** [Status]: sentence" (the digest's rows) or "**Label:** value".
+    let m = body.match(/^\*\*(.+?)\*\*\s*\[([^\]]{2,20})\]:?\s*(.*)$/);
+    if (m) {
+      last = { type: 'item', n, label: plain(m[1]).replace(/:$/, ''), tag: m[2].trim(), tone: tagTone(m[2]), text: plain(m[3]) };
+    } else {
+      m = body.match(/^\*\*(.+?)\*\*:?\s*(.*)$/) || body.match(/^([^:]{2,40}):\s+(.+)$/);
+      last = { type: 'item', n, label: m ? plain(m[1]).replace(/:$/, '') : null, text: plain(m ? m[2] : body), raw: m ? m[2] : null };
+    }
     out.blocks.push(last);
   };
   for (const raw of lines) {
@@ -167,7 +172,36 @@ function parseDigest(md) {
     }
     out.blocks.push({ type: 'text', text: bare }); last = null;
   }
+  // Two or more short "- **Label:** value · sub" lines before any heading are
+  // the digest's tiles (Needs you, Overdue, Good deals, LFTO close).
+  let k = 0;
+  while (k < out.blocks.length && out.blocks[k].type === 'item' && out.blocks[k].n == null && out.blocks[k].raw &&
+    out.blocks[k].label && out.blocks[k].label.length <= 20 && out.blocks[k].text.length <= 40) k++;
+  if (k >= 2) {
+    const tiles = out.blocks.slice(0, k).map((b) => {
+      const parts = b.raw.split(' · ');
+      return { label: b.label, value: plain(parts[0]), tone: partTone(parts[0]),
+        sub: parts.length > 1 ? plain(parts.slice(1).join(' · ')) : '', subTone: parts.length > 1 ? partTone(parts.slice(1).join(' · ')) : null };
+    });
+    out.blocks.splice(0, k);
+    out.stats = tiles;
+  }
   return out;
+}
+
+// Status pill to color: Overdue red, Action orange, Good deal green, FYI gray.
+function tagTone(tag) {
+  const t = String(tag || '').toLowerCase();
+  if (/overdue|past due|urgent/.test(t)) return 'overdue';
+  if (/action|due|needs/.test(t)) return 'today';
+  if (/good|deal|paid|done/.test(t)) return 'good';
+  return null;
+}
+// ==x== is good (green), =!x!= is bad (red), as in the Focus Agents tab.
+function partTone(s) {
+  if (/=!.+!=/.test(s)) return 'overdue';
+  if (/==.+==/.test(s)) return 'good';
+  return null;
 }
 
 function whenText(iso, now) {
@@ -254,6 +288,8 @@ const C = {
   accent: new Color('#1e90ff'),
   overdue: new Color('#ff4757'),
   today: new Color('#ffa502'),
+  good: new Color('#2ed573'),
+  tile: new Color('#232329'),
 };
 
 function header(w, title, right, family) {
@@ -287,8 +323,8 @@ function digestLayout(family) {
   return {
     small: { budget: 76, detail: 0, headline: 2 },
     medium: { budget: 86, detail: 1, headline: 1 },
-    large: { budget: 250, detail: 2, headline: 3 },
-    extraLarge: { budget: 250, detail: 2, headline: 3 },
+    large: { budget: 280, detail: 2, headline: 3 },
+    extraLarge: { budget: 280, detail: 2, headline: 3 },
   }[family] || { budget: 86, detail: 1, headline: 1 };
 }
 
@@ -305,9 +341,63 @@ function badge(row, it) {
     t.font = Font.boldSystemFont(10);
     t.textColor = Color.white();
   } else {
+    const color = it.tag ? toneColor(it.tone) : it.dot ? new Color(it.dot) : C.dim;
     const t = b.addText('•');
-    t.font = Font.boldSystemFont(it.dot ? 14 : 12);
-    t.textColor = it.dot ? new Color(it.dot) : C.dim;
+    t.font = Font.boldSystemFont(it.tag || it.dot ? 14 : 12);
+    t.textColor = color;
+  }
+}
+
+function toneColor(t) {
+  return t === 'overdue' ? C.overdue : t === 'today' ? C.today : t === 'good' ? C.good : C.dim;
+}
+
+// A status pill like the digest's: tinted background, colored text.
+function pill(row, tag, tone) {
+  const p = row.addStack();
+  p.backgroundColor = tone === 'overdue' ? new Color('#ff4757', 0.18) : tone === 'today' ? new Color('#ffa502', 0.18)
+    : tone === 'good' ? new Color('#2ed573', 0.18) : new Color('#9a9aa6', 0.16);
+  p.cornerRadius = 7;
+  p.setPadding(1, 6, 1, 6);
+  const t = p.addText(tag);
+  t.font = Font.semiboldSystemFont(9);
+  t.textColor = toneColor(tone);
+  t.lineLimit = 1;
+}
+
+// The digest's tiles: label, big value, small line under it.
+function tiles(w, stats, perRow, compact) {
+  for (let r = 0; r < stats.length; r += perRow) {
+    const row = w.addStack();
+    row.spacing = 6;
+    for (const st of stats.slice(r, r + perRow)) {
+      const t = row.addStack();
+      t.layoutVertically();
+      t.backgroundColor = C.tile;
+      t.cornerRadius = 8;
+      t.setPadding(compact ? 4 : 5, 7, compact ? 4 : 5, 4);
+      const l = t.addText(st.label);
+      l.font = Font.mediumSystemFont(9);
+      l.textColor = C.dim;
+      l.lineLimit = 1;
+      l.minimumScaleFactor = 0.7;
+      const v = t.addText(st.value);
+      v.font = Font.semiboldSystemFont(compact ? 14 : 16);
+      v.textColor = st.tone ? toneColor(st.tone) : C.text;
+      v.lineLimit = 1;
+      v.minimumScaleFactor = 0.6;
+      if (st.sub) {
+        const u = t.addText(st.sub);
+        u.font = Font.systemFont(9);
+        u.textColor = st.subTone ? toneColor(st.subTone) : C.dim;
+        u.lineLimit = 1;
+        u.minimumScaleFactor = 0.7;
+      }
+      t.addSpacer();
+    }
+    // Keep a short last row's tiles the same width as the rows above.
+    for (let i = stats.slice(r, r + perRow).length; i < perRow; i++) row.addStack().addSpacer();
+    w.addSpacer(6);
   }
 }
 
@@ -334,8 +424,15 @@ function drawDigest(w, family, title, right, d, opts) {
     f.textColor = C.overdue;
     w.addSpacer(2);
   }
-  const L = digestLayout(family);
-  if (d.headline) {
+  const L = Object.assign({}, digestLayout(family));
+  const stats = d.stats && d.stats.length ? d.stats : null;
+  const small = family === 'small';
+  // With tiles: small shows only the tiles (2 by 2); medium shows tiles in
+  // place of the headline; large shows the headline, then the tiles.
+  if (stats && small) { tiles(w, stats, 2, true); return; }
+  const showHeadline = d.headline && !(stats && family === 'medium');
+  if (stats && family === 'medium') L.budget += 24;
+  if (showHeadline) {
     const h = w.addText(d.headline);
     h.font = Font.semiboldSystemFont(family === 'small' ? 12 : 13);
     h.textColor = C.text;
@@ -343,10 +440,14 @@ function drawDigest(w, family, title, right, d, opts) {
     h.minimumScaleFactor = 0.75; // shrink a long headline before cutting it off
     w.addSpacer(family === 'small' ? 5 : 8);
   }
+  if (stats) {
+    tiles(w, stats, Math.min(stats.length, 4), family === 'medium');
+    L.budget -= family === 'medium' ? 50 : 56;
+    w.addSpacer(2);
+  }
   // Items with their group headings; text blocks only when there are no items.
   const blocks = items.length ? d.blocks.filter((b) => b.type !== 'text') : d.blocks;
   const total = blocks.filter((b) => b.type !== 'section').length;
-  const small = family === 'small';
   // Compact (tasks in medium): one line per item, short detail on the right.
   const compact = opts.compactMedium && family === 'medium';
   const chars = family === 'medium' ? 50 : 48; // characters per detail line, roughly
@@ -386,10 +487,13 @@ function drawDigest(w, family, title, right, d, opts) {
     badge(row, b);
     const col = row.addStack();
     col.layoutVertically();
-    const name = col.addText(b.label || b.text);
-    name.font = b.n != null ? Font.semiboldSystemFont(small ? 11 : 12) : Font.systemFont(small ? 11 : 12);
-    name.textColor = b.n == null && opts.fyiDim ? C.dim : C.text;
+    const nameRow = b.tag && !small ? col.addStack() : col;
+    if (b.tag && !small) nameRow.centerAlignContent();
+    const name = nameRow.addText(b.label || b.text);
+    name.font = b.n != null || b.tag ? Font.semiboldSystemFont(small ? 11 : 12) : Font.systemFont(small ? 11 : 12);
+    name.textColor = b.n == null && !b.tag && opts.fyiDim ? C.dim : C.text;
     name.lineLimit = 1;
+    if (b.tag && !small) { nameRow.addSpacer(); pill(nameRow, b.tag, b.tone); }
     if (compact) {
       row.centerAlignContent();
       row.addSpacer();
@@ -401,7 +505,7 @@ function drawDigest(w, family, title, right, d, opts) {
     } else if (L.detail && b.label && b.text) {
       const t = col.addText(b.text);
       t.font = Font.systemFont(11);
-      t.textColor = b.tone === 'overdue' ? C.overdue : b.tone === 'today' ? C.today : C.dim;
+      t.textColor = b.tag ? C.dim : b.tone === 'overdue' ? C.overdue : b.tone === 'today' ? C.today : C.dim;
       t.lineLimit = L.detail;
     }
     w.addSpacer(small ? 3 : 6);
