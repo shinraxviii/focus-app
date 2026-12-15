@@ -3239,6 +3239,7 @@
   .st-action { --st: var(--agent-warn); }
   .st-good { --st: var(--agent-good); }
   .st-fyi { --st: var(--text-muted); }
+  .st-new { --st: var(--agent-link); }
   /* LFTO's price table: today's row and the $50 target row stand out, like its widget. */
   .agent-tr-now td { background: var(--surface2); }
   .agent-tr-target td { background: color-mix(in srgb, var(--agent-good) 12%, transparent); color: var(--agent-good); }
@@ -14388,6 +14389,18 @@ onAuthStateChanged(auth, async user => {
     if (m) return '<span class="agent-badge-deal ' + DEAL[m[2].toLowerCase()] + '">' + html + '</span>';
     return '<span class="agent-badge-deal agent-muted">' + html + '</span>'; // No data, None, Pending
   }
+  // "Label: value · note" lines, most of them with a note, become tiles (value big, note small).
+  function isTiles(rows) {
+    return rows.length >= 2 && rows.filter((f) => / · /.test(f[2])).length >= Math.max(2, rows.length - 1) && rows.every((f) => f[2].length <= 60);
+  }
+  function tiles(rows) {
+    return '<div class="agent-tiles">' + rows.map((f) => {
+      const k = f[2].indexOf(' · ');
+      const val = k < 0 ? f[2] : f[2].slice(0, k), sub = k < 0 ? '' : f[2].slice(k + 3);
+      return '<div class="agent-tile"><div class="agent-tile-label">' + inline(f[1]) + '</div><div class="agent-tile-value">' + inline(val) +
+        '</div><div class="agent-tile-sub">' + (sub ? inline(sub) : '&nbsp;') + '</div></div>';
+    }).join('') + '</div>';
+  }
   // Small Markdown subset: headings, paragraphs, bullet and numbered lists, pipe tables.
   function md(src) {
     const lines = String(src || '').replace(/\r/g, '').split('\n');
@@ -14427,13 +14440,13 @@ onAuthStateChanged(auth, async user => {
       if (h) { out.push('<div class="agent-h">' + inline(h[1]) + '</div>'); i++; continue; }
       const listRe = /^\s*([-*•]|\d+[.)])\s+/;
       // "- **Title** [Overdue|Action|Good deal|FYI]: sentence" rows get a colored status pill.
-      const rowRe = /^\s*[-*•]\s+\*\*([^*]+?)\*\*\s*\[(Overdue|Action|Good deal|FYI)\]:?\s*(.*)$/i;
+      const rowRe = /^\s*[-*•]\s+(?:\*\*)?([^*\[\]]+?)(?:\*\*)?\s*\[(Overdue|Urgent|Action|Good deal|New task|FYI)\]:?\s*(.*)$/i;
       if (rowRe.test(line)) {
         const rows = [];
         while (i < lines.length && rowRe.test(lines[i])) {
           const r = lines[i++].match(rowRe);
           const st = r[2].toLowerCase();
-          const cls = st === 'overdue' ? 'st-overdue' : st === 'action' ? 'st-action' : st === 'fyi' ? 'st-fyi' : 'st-good';
+          const cls = st === 'overdue' || st === 'urgent' ? 'st-overdue' : st === 'action' ? 'st-action' : st === 'fyi' ? 'st-fyi' : st === 'new task' ? 'st-new' : 'st-good';
           rows.push('<div class="agent-row ' + cls + '"><div class="agent-row-text"><div class="agent-row-title">' + inline(r[1]) +
             '</div>' + (r[3] ? '<div class="agent-row-sub">' + inline(r[3]) + '</div>' : '') + '</div><span class="agent-pill">' + esc(r[2]) + '</span></div>');
         }
@@ -14442,21 +14455,20 @@ onAuthStateChanged(auth, async user => {
       }
       // A bullet list of short "**Label:** value" lines is a card's fields: label/value rows.
       const fieldRe = /^\s*[-*•]\s+\*\*([^*]+?):?\*\*:?\s+(.+)$/;
+      // Morning Brief writes its tiles without bold: "- Needs you: 2 · today".
+      const looseRe = /^\s*[-*•]\s+([A-Z][^*:\[\]]{0,23}):\s+(.+)$/;
+      if (looseRe.test(line) && !rowRe.test(line)) {
+        let j = i;
+        const rows = [];
+        while (j < lines.length && looseRe.test(lines[j]) && !rowRe.test(lines[j])) rows.push(lines[j++].match(looseRe));
+        if (isTiles(rows)) { out.push(tiles(rows)); i = j; continue; }
+      }
       if (fieldRe.test(line)) {
         let j = i;
         const rows = [];
         while (j < lines.length && fieldRe.test(lines[j])) { const f = lines[j++].match(fieldRe); rows.push(f); }
         // Fields written "value · note" (Corazon Butler's four tiles) are drawn as tiles.
-        if (rows.length >= 2 && rows.filter((f) => / · /.test(f[2])).length >= Math.max(2, rows.length - 1) && rows.every((f) => f[2].length <= 60)) {
-          out.push('<div class="agent-tiles">' + rows.map((f) => {
-            const k = f[2].indexOf(' · ');
-            const val = k < 0 ? f[2] : f[2].slice(0, k), sub = k < 0 ? '' : f[2].slice(k + 3);
-            return '<div class="agent-tile"><div class="agent-tile-label">' + inline(f[1]) + '</div><div class="agent-tile-value">' + inline(val) +
-              '</div><div class="agent-tile-sub">' + (sub ? inline(sub) : '&nbsp;') + '</div></div>';
-          }).join('') + '</div>');
-          i = j;
-          continue;
-        }
+        if (isTiles(rows)) { out.push(tiles(rows)); i = j; continue; }
         if (rows.length >= 2 && rows.every((f) => f[2].length <= 60) && !(j < lines.length && /^\s{2,}\S/.test(lines[j]))) {
           out.push('<div class="agent-fields">' + rows.map((f) =>
             '<span class="agent-field-label">' + inline(f[1]) + '</span><span class="agent-field-value">' + inline(f[2]) + '</span>').join('') + '</div>');
