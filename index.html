@@ -3242,7 +3242,7 @@
   .agent-card .digest-card-header { gap: 12px; }
   .agent-card .digest-card-updated { text-align: right; }
   .agent-body { max-height: 320px; overflow: hidden; position: relative; }
-  .agent-open .agent-body { max-height: none; }
+  .agent-open .agent-body, .agent-wide .agent-body { max-height: none; }
   .agent-output { font-size: 13px; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
   .agent-output p { margin: 0 0 8px; }
   .agent-output ul, .agent-output ol { margin: 0 0 8px; padding-left: 26px; }
@@ -3252,12 +3252,29 @@
   .agent-h { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin: 10px 0 6px; }
   .agent-table-wrap { overflow-x: auto; margin: 0 0 8px; }
   .agent-table { border-collapse: collapse; font-size: 12px; width: 100%; }
-  .agent-table th, .agent-table td { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .agent-table th, .agent-table td { text-align: left; vertical-align: top; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--border); }
+  .agent-table th { white-space: nowrap; }
+  .agent-table td:not(:first-child):not(:last-child) { white-space: nowrap; }
+  .agent-table td:first-child { min-width: 110px; }
+  @media (min-width: 900px) { .agent-wide { grid-column: span 2; } }
   .agent-table th { font-weight: 600; color: var(--text-muted); }
   .agent-more { align-self: flex-start; margin-top: 8px; background: none; border: 0; padding: 0;
     font: inherit; font-size: 11px; color: var(--text-muted); text-decoration: underline; cursor: pointer; }
   .agent-foot { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 10px; color: var(--text-muted); letter-spacing: 0.04em; }
   .agent-badge { color: #e5534b; font-weight: 600; }
+  .agent-good { color: #3fb950; font-weight: 600; }
+  .agent-fair { color: var(--text); font-weight: 600; }
+  .agent-bad { color: #e5534b; font-weight: 600; }
+  .agent-muted { color: var(--text-muted); }
+  .agent-group { border-top: 1px solid var(--border); }
+  .agent-group:last-of-type { border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+  .agent-group summary { list-style: none; cursor: pointer; padding: 10px 0; display: flex; align-items: center; gap: 8px; }
+  .agent-group summary::-webkit-details-marker { display: none; }
+  .agent-group summary::before { content: '\203A'; color: var(--text-muted); font-size: 16px; transition: transform .15s; }
+  .agent-group[open] summary::before { transform: rotate(90deg); }
+  .agent-group-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .agent-sub { font-size: 11px; color: var(--text-muted); }
+  .agent-badge-deal { font-size: 12px; white-space: nowrap; }
   .agent-failed { border-color: rgba(229, 83, 75, 0.5); }
 
   /* ── D20 (Digest › TCG) ─────────────────────────────────── */
@@ -14660,6 +14677,15 @@ onAuthStateChanged(auth, async user => {
       .replace(/`([^`]+)`/g, '<code>$1</code>');
   }
   const cells = (line) => line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+  // Card Hunter's deal ratings: Good / Fair / Bad / No data, colored like its widget.
+  const DEAL = { 'good': 'agent-good', 'fair': 'agent-fair', 'bad': 'agent-bad', 'no data': 'agent-muted', 'none': 'agent-muted' };
+  function cell(c) {
+    const k = DEAL[c.toLowerCase()];
+    return k ? '<span class="' + k + '">' + esc(c) + '</span>' : inline(c);
+  }
+  function badge(html) {
+    return html.replace(/Best: (Good|Fair|Bad|No data)/, (m, r) => '<span class="agent-badge-deal ' + DEAL[r.toLowerCase()] + '">Best: ' + r + '</span>');
+  }
   // Small Markdown subset: headings, paragraphs, bullet and numbered lists, pipe tables.
   function md(src) {
     const lines = String(src || '').replace(/\r/g, '').split('\n');
@@ -14675,8 +14701,21 @@ onAuthStateChanged(auth, async user => {
         while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(cells(lines[i++]));
         out.push('<div class="agent-table-wrap"><table class="agent-table"><thead><tr>' +
           head.map((h) => '<th>' + inline(h) + '</th>').join('') + '</tr></thead><tbody>' +
-          rows.map((r) => '<tr>' + r.map((c) => '<td>' + inline(c) + '</td>').join('') + '</tr>').join('') +
+          rows.map((r) => '<tr>' + r.map((c) => '<td>' + cell(c) + '</td>').join('') + '</tr>').join('') +
           '</tbody></table></div>');
+        continue;
+      }
+      // "#### Item · summary · Best: Good" opens a collapsible group that runs to the next heading.
+      const g = line.match(/^####\s+(.*)/);
+      if (g) {
+        const parts = g[1].split(' · ');
+        const body = [];
+        i++;
+        while (i < lines.length && !/^#{1,6}\s/.test(lines[i])) body.push(lines[i++]);
+        const inner = md(body.join('\n'));
+        out.push('<details class="agent-group"><summary><span class="agent-group-name"><strong>' + inline(parts[0]) + '</strong>' +
+          (parts.length > 2 ? '<span class="agent-sub">' + inline(parts.slice(1, -1).join(' · ')) + '</span>' : '') + '</span>' +
+          (parts.length > 1 ? badge(inline(parts[parts.length - 1])) : '') + '</summary>' + inner + '</details>');
         continue;
       }
       const h = line.match(/^#{1,6}\s+(.*)/);
@@ -14732,6 +14771,7 @@ onAuthStateChanged(auth, async user => {
       if (e.next_run_at) bits.push('Next ' + esc(when(e.next_run_at)));
       foot = '<div class="agent-foot">' + bits.join(' · ') + '</div>';
     }
+    if (e && /^####\s/m.test(e.output || '')) cls += ' agent-wide';
     return '<div class="digest-card agent-card' + cls + '" data-agent="' + esc(a.key) + '">' +
       '<div class="digest-card-header"><span class="digest-card-title">' + esc((e && e.title) || a.title) + '</span>' +
       '<span class="digest-card-updated">' + esc(updated) + '</span></div>' +
@@ -14769,6 +14809,15 @@ onAuthStateChanged(auth, async user => {
   // Re-measure clamps when the tab is first shown (hidden panels measure 0).
   const tab = document.querySelector('.digest-sub-tab[data-subtab="agents"]');
   if (tab) tab.addEventListener('click', () => setTimeout(render, 0));
+  grid.addEventListener('toggle', (e) => {
+    const c = e.target.closest && e.target.closest('.agent-card');
+    if (!c || c.classList.contains('agent-open')) return;
+    const b = c.querySelector('.agent-body'), btn = c.querySelector('.agent-more');
+    if (b.scrollHeight > b.clientHeight + 4 && btn.hidden) {
+      btn.hidden = false;
+      btn.onclick = () => { const open = c.classList.toggle('agent-open'); btn.textContent = open ? 'Show less' : 'Show more'; };
+    }
+  }, true);
 })();
 </script>
   <canvas id="complete-canvas"></canvas>
