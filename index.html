@@ -3799,6 +3799,9 @@
      later show for friends too, with no tagging needed. */
   .owner-only { display: none !important; }
   html.ed-owner .owner-only { display: inline-flex !important; }
+  /* Agents tab: only once Firestore has confirmed the owner's account. Hidden
+     while signing in, in the friends edition, and in the owner's friend preview. */
+  html:not(.ed-owner) .agents-owner { display: none !important; }
   #ed-preview-bar {
     display: none; position: sticky; top: 0; z-index: 50;
     background: var(--accent, #fdb515); color: #000; font-size: 13px;
@@ -4224,7 +4227,7 @@ onAuthStateChanged(auth, async user => {
     <button class="digest-sub-tab" data-friends data-subtab="sports">Sports</button>
     <button class="digest-sub-tab" data-subtab="gaming">Magic</button>
     <button class="digest-sub-tab" data-friends data-subtab="wow">WoW</button>
-    <button class="digest-sub-tab" data-subtab="agents">Agents</button>
+    <button class="digest-sub-tab agents-owner" data-subtab="agents">Agents</button>
     <button class="digest-sub-tab" data-subtab="sorcery">Sorcery</button>
     <button class="digest-sub-tab" data-subtab="hobbies">Hobbies</button>
   </div>
@@ -4491,7 +4494,7 @@ onAuthStateChanged(auth, async user => {
 
   <!-- SORCERY -->
   <!-- AGENTS: latest output of each scheduled Claude agent (owner only) -->
-  <div class="digest-grid digest-subtab-content" id="subtab-agents" style="display:none;">
+  <div class="digest-grid digest-subtab-content agents-owner" id="subtab-agents" style="display:none;">
     <div class="agents-note full-width"><span>Latest output from your Claude agents, synced 4 times a day.</span><span id="agents-synced"></span></div>
     <div class="agents-grid full-width" id="agents-grid"></div>
   </div>
@@ -14802,7 +14805,10 @@ onAuthStateChanged(auth, async user => {
 
   window._agentsOnUserReady = function () {
     if (unsub) { unsub(); unsub = null; }
-    if (window.focusRole !== 'owner' || !window._fbWatchAgents) return;
+    if (window.focusRole !== 'owner' || window.focusPreview || !window._fbWatchAgents) {
+      data = {}; render(); // nothing from an earlier sign-in stays on the page
+      return;
+    }
     unsub = window._fbWatchAgents((obj) => { data = obj || {}; render(); });
   };
   render();
