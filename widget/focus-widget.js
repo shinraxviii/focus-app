@@ -1,6 +1,7 @@
 // Focus widget for iPhone (Scriptable: https://scriptable.app)
 //
-// One script, three widgets. Long-press the widget > Edit Widget > Parameter:
+// One script, three widgets. Long-press the widget > Edit Widget. Set When
+// Interacting to Open URL (tap opens Focus or Duet), and Parameter to:
 //   personal  - your Personal to-do list (the default), styled like the digest
 //   work      - your Work to-do list
 //   corazon   - the latest Corazon Butler digest: headline, numbered to-dos, groups
@@ -453,26 +454,103 @@ function build(view, data, family) {
   return w;
 }
 
+// A widget that always draws, for when anything above throws: plain colors
+// only, so the error itself can't be what fails to render.
+function errorWidget(e) {
+  const w = new ListWidget();
+  w.backgroundColor = new Color('#16161a');
+  w.setPadding(12, 14, 12, 14);
+  const t = w.addText('Focus widget');
+  t.font = Font.boldSystemFont(13);
+  t.textColor = new Color('#1e90ff');
+  w.addSpacer(4);
+  const m = w.addText(String((e && e.message) || e) + (e && e.line ? ' (line ' + e.line + ')' : ''));
+  m.font = Font.systemFont(11);
+  m.textColor = new Color('#ff6b6b');
+  w.addSpacer(4);
+  const h = w.addText('Open Scriptable, run Focus Widget, tap Run diagnostics.');
+  h.font = Font.systemFont(10);
+  h.textColor = new Color('#9a9aa6');
+  w.addSpacer();
+  w.refreshAfterDate = new Date(Date.now() + REFRESH_MINUTES * 60e3);
+  return w;
+}
+
+// Every step the widget takes, timed, with no secrets in the report.
+async function diagnose() {
+  const out = [];
+  const step = async (name, fn) => {
+    const t0 = Date.now();
+    try { const r = await fn(); out.push('OK   ' + name + (r ? ': ' + r : '') + ' (' + (Date.now() - t0) + ' ms)'); return true; }
+    catch (e) { out.push('FAIL ' + name + ': ' + ((e && e.message) || e) + (e && e.line ? ' (line ' + e.line + ')' : '')); return false; }
+  };
+  out.push('Script ' + Script.name() + ', ' + Device.systemName() + ' ' + Device.systemVersion() + ', ' + Device.model());
+  let token = null, auth = null, tasks = null, agents = null;
+  await step('Keychain link saved', () => {
+    if (!Keychain.contains(KEYCHAIN_KEY)) throw new Error('no link saved; use Paste a new link');
+    token = Keychain.get(KEYCHAIN_KEY);
+    return token.length + ' characters';
+  });
+  if (token) await step('Sign in with Google', async () => { auth = await signIn(token); return 'ok'; });
+  if (auth) {
+    await step('Read tasks', async () => {
+      tasks = (await readDoc(auth, 'tasks', 'tasks')) || [];
+      return tasks.length + ' tasks, ' + pickTasks(tasks, 'personal', new Date()).length + ' personal to do, ' + pickTasks(tasks, 'work', new Date()).length + ' work to do';
+    });
+    await step('Read agents', async () => {
+      agents = (await readDoc(auth, 'agents', 'agents')) || {};
+      const c = agents.corazon;
+      return 'cards: ' + (Object.keys(agents).join(', ') || 'none') + '; corazon ' + (c ? (c.status || 'ok') + ', ' + String(c.output || '').length + ' chars' : 'missing');
+    });
+  }
+  const sample = { personal: { tasks: tasks || [] }, work: { tasks: tasks || [] }, corazon: { agent: (agents || {}).corazon || null } };
+  for (const v of ['personal', 'work', 'corazon']) {
+    for (const f of ['small', 'medium', 'large', 'accessoryRectangular', 'accessoryInline']) {
+      await step('Draw ' + v + ' ' + f, () => { build(parseView(v), sample[v], f); return ''; });
+    }
+  }
+  return out.join('\n');
+}
+
 // ── Setup when run inside the app ────────────────────────────
 async function setup() {
   const has = Keychain.contains(KEYCHAIN_KEY);
   const a = new Alert();
   a.title = 'Focus widget';
-  if (has) {
-    a.message = 'Connected. Preview a widget, or change the connector link.';
-    ['Preview Personal', 'Preview Work', 'Preview Corazon Butler', 'Paste a new link', 'Sign out of widget']
-      .forEach((x) => a.addAction(x));
-    a.addCancelAction('Done');
-    const i = await a.presentSheet();
-    if (i >= 0 && i <= 2) {
-      const view = parseView(['personal', 'work', 'corazon'][i]);
-      const w = build(view, await load(view), 'large');
-      await w.presentLarge();
-      return;
-    }
-    if (i === 4) { Keychain.remove(KEYCHAIN_KEY); return; }
-    if (i !== 3) return;
+  a.message = has ? 'Connected. Preview a widget, check for problems, or change the connector link.'
+    : 'Not connected yet.';
+  const actions = has
+    ? ['Preview Personal', 'Preview Work', 'Preview Corazon Butler', 'Run diagnostics', 'Paste a new link', 'Sign out of widget']
+    : ['Paste your connector link', 'Run diagnostics'];
+  actions.forEach((x) => a.addAction(x));
+  a.addCancelAction('Done');
+  const choice = actions[await a.presentSheet()];
+  if (!choice) return;
+  if (choice.startsWith('Preview')) {
+    const view = parseView(choice.includes('Work') ? 'work' : choice.includes('Corazon') ? 'corazon' : 'personal');
+    const sz = new Alert();
+    sz.title = 'Which size?';
+    ['Small', 'Medium', 'Large'].forEach((x) => sz.addAction(x));
+    sz.addCancelAction('Cancel');
+    const k = await sz.presentSheet();
+    if (k < 0) return;
+    const fam = ['small', 'medium', 'large'][k];
+    let w;
+    try { w = build(view, await load(view), fam); } catch (e) { w = errorWidget(e); }
+    await (fam === 'small' ? w.presentSmall() : fam === 'medium' ? w.presentMedium() : w.presentLarge());
+    return;
   }
+  if (choice === 'Run diagnostics') {
+    const report = await diagnose();
+    const r = new Alert();
+    r.title = 'Diagnostics';
+    r.message = report;
+    r.addAction('Copy report');
+    r.addCancelAction('Close');
+    if ((await r.presentAlert()) === 0) Pasteboard.copy(report);
+    return;
+  }
+  if (choice === 'Sign out of widget') { Keychain.remove(KEYCHAIN_KEY); return; }
   const p = new Alert();
   p.title = 'Paste your Focus connector link';
   p.message = 'The link Claude uses: https://focus-proxy.vercel.app/api/mcp?t=... It is stored only in this iPhone\'s Keychain. Treat it like a password.';
@@ -504,10 +582,23 @@ async function setup() {
 // ── Entry ────────────────────────────────────────────────────
 async function main() {
   if (config.runsInWidget || config.runsInAccessoryWidget) {
-    const view = parseView(args.widgetParameter);
-    Script.setWidget(build(view, await load(view), config.widgetFamily || 'medium'));
+    // Never leave the widget blank: any failure becomes a readable message.
+    let w;
+    try {
+      const view = parseView(args.widgetParameter);
+      w = build(view, await load(view), config.widgetFamily || 'medium');
+    } catch (e) {
+      w = errorWidget(e);
+    }
+    Script.setWidget(w);
   } else {
-    await setup();
+    try { await setup(); } catch (e) {
+      const a = new Alert();
+      a.title = 'Focus widget error';
+      a.message = String((e && e.message) || e) + (e && e.line ? ' (line ' + e.line + ')' : '');
+      a.addAction('OK');
+      await a.presentAlert();
+    }
   }
   Script.complete();
 }

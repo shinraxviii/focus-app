@@ -39,3 +39,14 @@ Lock Screen widgets (rectangular and inline) work the same way.
 
 If you sign out of Focus everywhere or revoke the token, the widget says the link no longer works;
 run the script and paste the new link.
+
+## If a widget is blank or shows an error
+
+1. Open Scriptable, tap the **Focus Widget** script, then **Run diagnostics**. It checks each step
+   (saved link, Google sign-in, reading tasks and agents, drawing every view and size) and lists
+   OK or FAIL for each. **Copy report** puts it on the clipboard to share. It never includes the link.
+2. **Preview** (Personal, Work or Corazon Butler, then a size) draws the widget inside the app.
+   If the preview looks right but the Home Screen widget stays blank, the script works and iOS
+   isn't running it: remove the widget and add it again, open Scriptable once, or restart the phone.
+3. Any error while the widget loads now shows as red text in the widget instead of a blank box.
+
