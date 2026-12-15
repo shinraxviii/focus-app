@@ -245,9 +245,9 @@ async function load(view) {
 
 // ── Drawing ──────────────────────────────────────────────────
 const C = {
-  // Fixed dark colors, not Color.dynamic: on iOS 26 the widget showed only
-  // while a Smart Stack was scrolling and was blank once it settled, and
-  // light/dark-switching colors are one of the few things that differ there.
+  // Fixed dark colors, never Color.dynamic: with light/dark colors the widget
+  // was blank on iOS 26 once its Smart Stack settled (it showed only while
+  // scrolling). Switching to fixed colors fixed it, Dec 15, 2026.
   bg: new Color('#16161a'),
   text: new Color('#f2f2f5'),
   dim: new Color('#9a9aa6'),

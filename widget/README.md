@@ -50,3 +50,7 @@ run the script and paste the new link.
    isn't running it: remove the widget and add it again, open Scriptable once, or restart the phone.
 3. Any error while the widget loads now shows as red text in the widget instead of a blank box.
 
+Known issue, fixed: on iOS 26 the widget drew only while its Smart Stack was scrolling and went
+blank once it settled. The cause was light/dark switching colors (`Color.dynamic`); the script now
+uses fixed dark colors, and works in a Smart Stack. Don't reintroduce `Color.dynamic`.
+
