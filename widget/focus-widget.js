@@ -408,6 +408,10 @@ function tiles(w, stats, perRow, compact) {
         u.lineLimit = 1;
         u.minimumScaleFactor = 0.7;
       }
+      // A flexible spacer in each tile shares out the row's spare width,
+      // so the tiles fill the row instead of stopping short of the edge.
+      const fill = t.addStack();
+      fill.addSpacer();
       t.addSpacer();
     }
     // Keep a short last row's tiles the same width as the rows above.
@@ -475,6 +479,17 @@ function drawDigest(w, family, title, right, d, opts) {
   const rowH = (b) => b.type === 'text' ? 16 * (L.detail + 1) + 4
     : b.fyi ? (L.detail && b.label.length > chars ? 30 : 16) + (small ? 3 : 6)
     : compact ? 22 : 16 + 14 * detailLines(b) + (small ? 3 : 6);
+  // Large: when everything fits, give each row up to 4 lines of detail
+  // instead of 2, so short briefs show whole sentences.
+  if (L.detail >= 2 && !compact) {
+    const need = () => blocks.reduce((h, b) => h + (b.type === 'section' ? 14 : rowH(b)), 0);
+    for (const d of [4, 3]) {
+      const base = L.detail;
+      L.detail = d;
+      if (need() <= L.budget) break;
+      L.detail = base;
+    }
+  }
   let left = L.budget;
   let shown = 0;
   for (let i = 0; i < blocks.length; i++) {
