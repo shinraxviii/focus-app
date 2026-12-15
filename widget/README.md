@@ -7,7 +7,7 @@ One script shows any of three views, chosen per widget:
 |------------|-------|
 | `personal` | Personal to-dos (To Do section), in Focus's order, with due dates and sub-item progress |
 | `work`     | Work to-dos, the same way |
-| `corazon`  | The latest Corazon Butler output from the Agents tab (`morning-brief`, `card-hunter`, `lfto` also work) |
+| `corazon`  | The latest Corazon Butler digest, laid out like the post: headline, numbered "needs you" items (orange), FYI items (gray), and the House / From your other agents groups. `morning-brief`, `card-hunter`, `lfto` also work |
 
 ## Setup (about 5 minutes)
 

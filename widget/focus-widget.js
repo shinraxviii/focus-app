@@ -3,7 +3,7 @@
 // One script, three widgets. Long-press the widget > Edit Widget > Parameter:
 //   personal  - your Personal to-do list (the default)
 //   work      - your Work to-do list
-//   corazon   - the latest Corazon Butler output from the Agents tab
+//   corazon   - the latest Corazon Butler digest: headline, numbered to-dos, groups
 // Any other Agents tab key (morning-brief, card-hunter, lfto) works too.
 //
 // How it reads your data: with the same private connector link Claude uses
@@ -78,22 +78,63 @@ function pickTasks(tasks, list, now) {
     });
 }
 
-// Agent output is Markdown; a widget shows plain lines.
-function mdToLines(md) {
-  return String(md || '').split('\n').map((line) => {
-    let l = line.trim();
-    if (/^\|?\s*:?-{3,}/.test(l)) return null;                     // table separator
-    if (/^\|.*\|$/.test(l)) l = l.slice(1, -1).split('|').map((c) => c.trim()).filter(Boolean).join(' · ');
-    l = l.replace(/^#{1,6}\s+/, '')
-      .replace(/^[-*+]\s+/, '• ')
-      .replace(/^>\s?/, '')
-      .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-      .replace(/(\*\*|__)(.+?)\1/g, '$2')
-      .replace(/(^|[^*\w])[*_]([^*_]+)[*_](?=[^*\w]|$)/g, '$1$2')
-      .replace(/`([^`]+)`/g, '$1');
-    return l;
-  }).filter((l, i, a) => l !== null && !(l === '' && (i === 0 || a[i - 1] === '')));
+// Inline Markdown to plain text. ==x== / =!x!= are the Agents tab's green/red values.
+function plain(s) {
+  return String(s || '')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/==([^=]+)==/g, '$1').replace(/=!([^!]+)!=/g, '$1')
+    .replace(/(\*\*|__)(.+?)\1/g, '$2')
+    .replace(/(^|[^*\w])[*_]([^*_\n]+)[*_](?=[^*\w]|$)/g, '$1$2')
+    .replace(/`([^`]+)`/g, '$1')
+    .trim();
+}
+
+// Agent output in the shape Corazon Butler posts it:
+//   "Your weekly house digest: 2 things need you, and ..."   -> kicker + headline
+//   "1. **Pool invoice:** Four Seasons billed ..."             -> numbered item (needs you)
+//   "- **Pool service:** regular visit done Dec 10."           -> plain item (FYI)
+//   "From your other agents" / "**House**" / "### ..."         -> group heading
+// Other agents' Markdown (tables, paragraphs) falls back to text blocks.
+function parseDigest(md) {
+  const out = { kicker: null, headline: null, blocks: [] };
+  const lines = String(md || '').replace(/\r/g, '').split('\n');
+  let last = null;
+  const item = (n, body) => {
+    const m = body.match(/^\*\*(.+?)\*\*:?\s*(.*)$/) || body.match(/^([^:]{2,40}):\s+(.+)$/);
+    const label = m ? plain(m[1]).replace(/:$/, '') : null;
+    last = { type: 'item', n, label, text: plain(m ? m[2] : body) };
+    out.blocks.push(last);
+  };
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) { last = null; continue; }
+    if (/^\|?\s*:?-{3,}/.test(line)) continue;                      // table separator
+    let m;
+    if ((m = line.match(/^#{1,6}\s+(.*)/))) { out.blocks.push({ type: 'section', text: plain(m[1].split(' · ')[0]) }); last = null; continue; }
+    if ((m = line.match(/^(\d+)[.)]\s+(.*)/))) { item(Number(m[1]), m[2]); continue; }
+    if ((m = line.match(/^[-*•]\s+(.*)/))) { item(null, m[1]); continue; }
+    if (/^\|.*\|$/.test(line)) {
+      out.blocks.push({ type: 'text', text: line.slice(1, -1).split('|').map((c) => plain(c)).filter(Boolean).join(' · ') });
+      last = null; continue;
+    }
+    if (last && /^\s{2,}\S/.test(raw)) { last.text += ' ' + plain(line); continue; } // wrapped item line
+    const bare = plain(line);
+    if (/^\*\*[^*]+\*\*:?$/.test(line) || (out.headline && bare.length <= 40 && !/[.!?]$/.test(bare))) {
+      out.blocks.push({ type: 'section', text: bare.replace(/:$/, '') }); last = null; continue;
+    }
+    if (!out.headline && !out.blocks.length) {
+      // "Your Corazon Butler digest: 2 things need you" -> kicker "Corazon Butler digest".
+      if ((m = bare.match(/^Your ([^:]{3,40}):\s*(.*)$/))) {
+        out.kicker = m[1].charAt(0).toUpperCase() + m[1].slice(1);
+        if (m[2]) out.headline = m[2];
+        continue;
+      }
+      if (out.kicker || !out.headline) { out.headline = bare; continue; }
+    }
+    out.blocks.push({ type: 'text', text: bare }); last = null;
+  }
+  return out;
 }
 
 function whenText(iso, now) {
@@ -268,35 +309,123 @@ function drawTasks(w, family, view, data, now) {
   w.url = FOCUS_URL;
 }
 
+// How much of a digest fits: items shown, lines of detail per item.
+function agentLayout(family) {
+  return {
+    small: { items: 3, detail: 0, headline: 3 },
+    medium: { items: 2, detail: 1, headline: 1 },
+    large: { items: 6, detail: 2, headline: 3 },
+    extraLarge: { items: 6, detail: 2, headline: 3 },
+  }[family] || { items: 2, detail: 1, headline: 2 };
+}
+
+function badge(row, n) {
+  const b = row.addStack();
+  b.size = new Size(16, 16);
+  b.cornerRadius = 8;
+  b.centerAlignContent();
+  if (n != null) {
+    b.backgroundColor = C.today;
+    const t = b.addText(String(n));
+    t.font = Font.boldSystemFont(10);
+    t.textColor = Color.white();
+  } else {
+    const t = b.addText('•');
+    t.font = Font.boldSystemFont(12);
+    t.textColor = C.dim;
+  }
+}
+
 function drawAgent(w, family, view, data, now) {
   const a = data.agent;
   const title = (a && a.title) || AGENT_TITLES[view.key] || view.key;
   const lock = family.startsWith('accessory');
-  let lines;
-  if (!a) lines = ['Waiting for the first sync.'];
-  else if (a.status === 'no_run_yet') lines = ["Hasn't run yet."];
-  else lines = mdToLines(a.output);
+  let d;
+  if (!a) d = { headline: 'Waiting for the first sync.', blocks: [] };
+  else if (a.status === 'no_run_yet') d = { headline: "Hasn't run yet.", blocks: [] };
+  else d = parseDigest(a.output);
+  const items = d.blocks.filter((b) => b.type === 'item');
+  const link = a && /^https:\/\//.test(a.link || '') ? a.link : DUET_URL;
+  w.url = link;
+
   if (family === 'accessoryInline') {
-    w.addText(title + ': ' + (lines.find((l) => l) || ''));
+    w.addText(title + ': ' + (d.headline || (items[0] && (items[0].label || items[0].text)) || ''));
     return;
   }
-  if (!lock) header(w, title, a && a.ran_at ? whenText(a.ran_at, now) : '', family);
-  else {
+  if (lock) {
     const t = w.addText(title);
     t.font = Font.boldSystemFont(12);
+    const h = w.addText([d.headline].concat(items.map((i) => (i.n != null ? i.n + '. ' : '') + (i.label || i.text))).filter(Boolean).join('\n'));
+    h.font = Font.systemFont(11);
+    h.lineLimit = 3;
+    return;
   }
+
+  header(w, title, a && a.ran_at ? whenText(a.ran_at, now) : '', family);
   if (a && a.status === 'failed') {
     const f = w.addText('Last run failed');
     f.font = Font.mediumSystemFont(10);
     f.textColor = C.overdue;
+    w.addSpacer(2);
   }
-  // One text block so iOS wraps long lines; the line limit trims the end.
-  const body = w.addText(lines.join('\n'));
-  body.font = Font.systemFont(lock ? 11 : family === 'small' ? 11 : 12);
-  if (!lock) body.textColor = C.text;
-  body.lineLimit = lock ? 3 : family === 'small' ? 7 : family === 'medium' ? 6 : 22;
-  const link = a && /^https:\/\//.test(a.link || '') ? a.link : DUET_URL;
-  w.url = link;
+  const L = agentLayout(family);
+  if (d.headline) {
+    const h = w.addText(d.headline);
+    h.font = Font.semiboldSystemFont(family === 'small' ? 12 : 13);
+    h.textColor = C.text;
+    h.lineLimit = L.headline;
+    h.minimumScaleFactor = 0.75; // shrink a long headline before cutting it off
+    w.addSpacer(family === 'small' ? 5 : 8);
+  }
+
+  // Items in order with their group headings; text blocks only when there are no items.
+  const blocks = items.length ? d.blocks.filter((b) => b.type !== 'text') : d.blocks;
+  let shown = 0;
+  const total = blocks.filter((b) => b.type !== 'section').length;
+  for (let i = 0; i < blocks.length && shown < L.items; i++) {
+    const b = blocks[i];
+    if (b.type === 'section') {
+      // A heading only if an item under it will fit.
+      const next = blocks.slice(i + 1).find((x) => x.type !== 'section');
+      if (!next || family === 'small') continue;
+      const s = w.addText(b.text.toUpperCase());
+      s.font = Font.semiboldSystemFont(9);
+      s.textColor = C.dim;
+      w.addSpacer(3);
+      continue;
+    }
+    shown++;
+    if (b.type === 'text') {
+      const t = w.addText(b.text);
+      t.font = Font.systemFont(12);
+      t.textColor = C.text;
+      t.lineLimit = L.detail + 1;
+      w.addSpacer(4);
+      continue;
+    }
+    const row = w.addStack();
+    row.spacing = 7;
+    row.topAlignContent();
+    badge(row, b.n);
+    const col = row.addStack();
+    col.layoutVertically();
+    const name = col.addText(b.label || b.text);
+    name.font = Font.semiboldSystemFont(family === 'small' ? 11 : 12);
+    name.textColor = b.n != null ? C.text : C.dim;
+    name.lineLimit = 1;
+    if (L.detail && b.label && b.text) {
+      const t = col.addText(b.text);
+      t.font = Font.systemFont(11);
+      t.textColor = C.dim;
+      t.lineLimit = L.detail;
+    }
+    w.addSpacer(family === 'small' ? 3 : 6);
+  }
+  if (total > shown) {
+    const more = w.addText('+' + (total - shown) + ' more in Duet');
+    more.font = Font.systemFont(10);
+    more.textColor = C.dim;
+  }
 }
 
 function build(view, data, family) {
