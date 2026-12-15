@@ -1,7 +1,7 @@
 // Focus widget for iPhone (Scriptable: https://scriptable.app)
 //
 // One script, three widgets. Long-press the widget > Edit Widget > Parameter:
-//   personal  - your Personal to-do list (the default)
+//   personal  - your Personal to-do list (the default), styled like the digest
 //   work      - your Work to-do list
 //   corazon   - the latest Corazon Butler digest: headline, numbered to-dos, groups
 // Any other Agents tab key (morning-brief, card-hunter, lfto) works too.
@@ -56,11 +56,12 @@ function dueLabel(date, now) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return null;
   const today = ymd(now);
   const tmr = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  if (date < today) return { text: 'Overdue', status: 'overdue' };
-  if (date === today) return { text: 'Today', status: 'today' };
-  if (date === ymd(tmr)) return { text: 'Tomorrow', status: null };
   const [y, m, d] = date.split('-');
-  return { text: Number(m) + '/' + Number(d) + (y === String(now.getFullYear()) ? '' : '/' + y.slice(2)), status: null };
+  const short = Number(m) + '/' + Number(d) + (y === String(now.getFullYear()) ? '' : '/' + y.slice(2));
+  if (date < today) return { text: 'Overdue', status: 'overdue', date: short };
+  if (date === today) return { text: 'Today', status: 'today' };
+  if (date === ymd(tmr)) return { text: 'tomorrow', status: null, date: short };
+  return { text: short, status: null, date: short };
 }
 
 // Active tasks of one list, in the order Focus shows them (your drag order).
@@ -76,6 +77,37 @@ function pickTasks(tasks, list, now) {
         subs: subs.length ? subs.filter((s) => s && s.done).length + '/' + subs.length : null,
       };
     });
+}
+
+// A task list in the Corazon digest's shape: a headline, then "needs you"
+// items (overdue, due today) numbered first, then the rest in Focus's order.
+function tasksToDigest(items) {
+  const over = items.filter((t) => t.due && t.due.status === 'overdue');
+  const today = items.filter((t) => t.due && t.due.status === 'today');
+  const needs = over.concat(today);
+  const rest = items.filter((t) => !needs.includes(t));
+  let headline;
+  if (!items.length) headline = 'All clear. Nothing on this list.';
+  else if (!needs.length) headline = items.length + ' to do, nothing due today.';
+  else {
+    const parts = [];
+    if (over.length) parts.push(over.length + ' overdue');
+    if (today.length) parts.push(today.length + ' due today');
+    headline = needs.length + (needs.length === 1 ? ' needs' : ' need') + ' you today: ' + parts.join(', ') + '.';
+  }
+  const item = (t, n) => {
+    const bits = [];
+    if (t.due) bits.push(t.due.status === 'overdue' ? 'Overdue, was due ' + t.due.date : t.due.status === 'today' ? 'Due today' : 'Due ' + t.due.text);
+    if (t.subs) bits.push(t.subs + ' done');
+    const short = !t.due ? t.subs : t.due.status === 'today' ? 'Today' : t.due.status === 'overdue' ? t.due.date : t.due.text;
+    return { type: 'item', n, label: t.text, text: bits.join(' · '), short, tone: t.due && t.due.status, dot: t.color };
+  };
+  const blocks = [];
+  if (needs.length && rest.length) blocks.push({ type: 'section', text: 'Needs you' });
+  needs.forEach((t, i) => blocks.push(item(t, i + 1)));
+  if (needs.length && rest.length) blocks.push({ type: 'section', text: 'Up next' });
+  rest.forEach((t) => blocks.push(item(t, null)));
+  return { headline, blocks };
 }
 
 // Inline Markdown to plain text. ==x== / =!x!= are the Agents tab's green/red values.
@@ -146,11 +178,6 @@ function whenText(iso, now) {
   if (days === 0) return 'today ' + time;
   if (days === -1) return 'yesterday ' + time;
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + time;
-}
-
-// Lines that fit each widget family.
-function capacity(family) {
-  return { small: 5, medium: 5, large: 13, extraLarge: 13, accessoryRectangular: 3, accessoryInline: 1, accessoryCircular: 0 }[family] ?? 5;
 }
 
 // ── Data: Firebase REST ──────────────────────────────────────
@@ -251,124 +278,59 @@ function footer(w, text) {
   f.lineLimit = 1;
 }
 
-function drawTasks(w, family, view, data, now) {
-  const items = pickTasks(data.tasks, view.list, now);
-  const name = view.list === 'work' ? 'Work' : 'Personal';
-  const lock = family.startsWith('accessory');
-  if (family === 'accessoryInline') {
-    w.addText(name + ': ' + (items.length ? items[0].text : 'all clear'));
-    return;
-  }
-  if (!lock) header(w, name, items.length ? String(items.length) : '', family);
-  else {
-    const t = w.addText(name + ' · ' + items.length);
-    t.font = Font.boldSystemFont(12);
-  }
-  if (!items.length) {
-    const e = w.addText('All clear');
-    e.font = Font.systemFont(13);
-    e.textColor = C.dim;
-  }
-  const cap = capacity(family);
-  const shown = items.slice(0, items.length > cap ? cap - 1 : cap);
-  for (const it of shown) {
-    const row = w.addStack();
-    row.centerAlignContent();
-    row.spacing = 5;
-    if (!lock) {
-      const dot = row.addText(it.color ? '●' : '○');
-      dot.font = Font.systemFont(9);
-      dot.textColor = it.color ? new Color(it.color) : C.dim;
-    }
-    const t = row.addText(it.text);
-    t.font = Font.systemFont(lock ? 12 : family === 'small' ? 12 : 13);
-    if (!lock) t.textColor = C.text;
-    t.lineLimit = 1;
-    if (!lock && family !== 'small') {
-      row.addSpacer();
-      if (it.subs) {
-        const s = row.addText(it.subs);
-        s.font = Font.systemFont(10);
-        s.textColor = C.dim;
-      }
-      if (it.due) {
-        const d = row.addText(it.due.text);
-        d.font = Font.mediumSystemFont(10);
-        d.textColor = it.due.status === 'overdue' ? C.overdue : it.due.status === 'today' ? C.today : C.dim;
-      }
-    } else if (!lock && it.due && it.due.status) {
-      t.textColor = it.due.status === 'overdue' ? C.overdue : C.today;
-    }
-    w.addSpacer(lock ? 1 : 3);
-  }
-  if (items.length > shown.length) {
-    const more = w.addText('+' + (items.length - shown.length) + ' more');
-    more.font = Font.systemFont(10);
-    more.textColor = C.dim;
-  }
-  w.url = FOCUS_URL;
-}
-
-// How much of a digest fits: items shown, lines of detail per item.
-function agentLayout(family) {
+// Space per size, in points of height for the item list (after header and headline).
+function digestLayout(family) {
   return {
-    small: { items: 3, detail: 0, headline: 3 },
-    medium: { items: 2, detail: 1, headline: 1 },
-    large: { items: 6, detail: 2, headline: 3 },
-    extraLarge: { items: 6, detail: 2, headline: 3 },
-  }[family] || { items: 2, detail: 1, headline: 2 };
+    small: { budget: 76, detail: 0, headline: 2 },
+    medium: { budget: 86, detail: 1, headline: 1 },
+    large: { budget: 250, detail: 2, headline: 3 },
+    extraLarge: { budget: 250, detail: 2, headline: 3 },
+  }[family] || { budget: 86, detail: 1, headline: 1 };
 }
 
-function badge(row, n) {
+// Orange number = needs you (red when overdue); a dot = everything else,
+// in the task's Focus color if it has one.
+function badge(row, it) {
   const b = row.addStack();
   b.size = new Size(16, 16);
   b.cornerRadius = 8;
   b.centerAlignContent();
-  if (n != null) {
-    b.backgroundColor = C.today;
-    const t = b.addText(String(n));
+  if (it.n != null) {
+    b.backgroundColor = it.tone === 'overdue' ? C.overdue : C.today;
+    const t = b.addText(String(it.n));
     t.font = Font.boldSystemFont(10);
     t.textColor = Color.white();
   } else {
     const t = b.addText('•');
-    t.font = Font.boldSystemFont(12);
-    t.textColor = C.dim;
+    t.font = Font.boldSystemFont(it.dot ? 14 : 12);
+    t.textColor = it.dot ? new Color(it.dot) : C.dim;
   }
 }
 
-function drawAgent(w, family, view, data, now) {
-  const a = data.agent;
-  const title = (a && a.title) || AGENT_TITLES[view.key] || view.key;
-  const lock = family.startsWith('accessory');
-  let d;
-  if (!a) d = { headline: 'Waiting for the first sync.', blocks: [] };
-  else if (a.status === 'no_run_yet') d = { headline: "Hasn't run yet.", blocks: [] };
-  else d = parseDigest(a.output);
+// Header, headline, then items with group headings, as many as fit.
+// fyiDim: un-numbered items in gray (agent FYIs) or white (tasks still to do).
+function drawDigest(w, family, title, right, d, opts) {
   const items = d.blocks.filter((b) => b.type === 'item');
-  const link = a && /^https:\/\//.test(a.link || '') ? a.link : DUET_URL;
-  w.url = link;
-
   if (family === 'accessoryInline') {
     w.addText(title + ': ' + (d.headline || (items[0] && (items[0].label || items[0].text)) || ''));
     return;
   }
-  if (lock) {
-    const t = w.addText(title);
+  if (family.startsWith('accessory')) {
+    const t = w.addText(opts.lockTitle || title);
     t.font = Font.boldSystemFont(12);
     const h = w.addText([d.headline].concat(items.map((i) => (i.n != null ? i.n + '. ' : '') + (i.label || i.text))).filter(Boolean).join('\n'));
     h.font = Font.systemFont(11);
     h.lineLimit = 3;
     return;
   }
-
-  header(w, title, a && a.ran_at ? whenText(a.ran_at, now) : '', family);
-  if (a && a.status === 'failed') {
+  header(w, title, right, family);
+  if (opts.failed) {
     const f = w.addText('Last run failed');
     f.font = Font.mediumSystemFont(10);
     f.textColor = C.overdue;
     w.addSpacer(2);
   }
-  const L = agentLayout(family);
+  const L = digestLayout(family);
   if (d.headline) {
     const h = w.addText(d.headline);
     h.font = Font.semiboldSystemFont(family === 'small' ? 12 : 13);
@@ -377,23 +339,34 @@ function drawAgent(w, family, view, data, now) {
     h.minimumScaleFactor = 0.75; // shrink a long headline before cutting it off
     w.addSpacer(family === 'small' ? 5 : 8);
   }
-
-  // Items in order with their group headings; text blocks only when there are no items.
+  // Items with their group headings; text blocks only when there are no items.
   const blocks = items.length ? d.blocks.filter((b) => b.type !== 'text') : d.blocks;
-  let shown = 0;
   const total = blocks.filter((b) => b.type !== 'section').length;
-  for (let i = 0; i < blocks.length && shown < L.items; i++) {
+  const small = family === 'small';
+  // Compact (tasks in medium): one line per item, short detail on the right.
+  const compact = opts.compactMedium && family === 'medium';
+  const chars = family === 'medium' ? 50 : 48; // characters per detail line, roughly
+  const detailLines = (b) => (L.detail && b.label && b.text ? Math.min(L.detail, Math.ceil(b.text.length / chars)) : 0);
+  const rowH = (b) => b.type === 'text' ? 16 * (L.detail + 1) + 4
+    : compact ? 22 : 16 + 14 * detailLines(b) + (small ? 3 : 6);
+  let left = L.budget;
+  let shown = 0;
+  for (let i = 0; i < blocks.length; i++) {
     const b = blocks[i];
+    const remaining = total - shown;
+    const reserve = remaining > 1 ? 12 : 0; // room for "+N more"
     if (b.type === 'section') {
-      // A heading only if an item under it will fit.
       const next = blocks.slice(i + 1).find((x) => x.type !== 'section');
-      if (!next || family === 'small') continue;
+      if (small || compact || !next || 14 + rowH(next) > left - reserve) continue; // a heading only above an item that fits
       const s = w.addText(b.text.toUpperCase());
       s.font = Font.semiboldSystemFont(9);
       s.textColor = C.dim;
       w.addSpacer(3);
+      left -= 14;
       continue;
     }
+    if (rowH(b) > left - (remaining > 1 ? reserve : 0)) break;
+    left -= rowH(b);
     shown++;
     if (b.type === 'text') {
       const t = w.addText(b.text);
@@ -406,26 +379,54 @@ function drawAgent(w, family, view, data, now) {
     const row = w.addStack();
     row.spacing = 7;
     row.topAlignContent();
-    badge(row, b.n);
+    badge(row, b);
     const col = row.addStack();
     col.layoutVertically();
     const name = col.addText(b.label || b.text);
-    name.font = Font.semiboldSystemFont(family === 'small' ? 11 : 12);
-    name.textColor = b.n != null ? C.text : C.dim;
+    name.font = b.n != null ? Font.semiboldSystemFont(small ? 11 : 12) : Font.systemFont(small ? 11 : 12);
+    name.textColor = b.n == null && opts.fyiDim ? C.dim : C.text;
     name.lineLimit = 1;
-    if (L.detail && b.label && b.text) {
+    if (compact) {
+      row.centerAlignContent();
+      row.addSpacer();
+      if (b.short) {
+        const r = row.addText(b.short);
+        r.font = Font.mediumSystemFont(11);
+        r.textColor = b.tone === 'overdue' ? C.overdue : b.tone === 'today' ? C.today : C.dim;
+      }
+    } else if (L.detail && b.label && b.text) {
       const t = col.addText(b.text);
       t.font = Font.systemFont(11);
-      t.textColor = C.dim;
+      t.textColor = b.tone === 'overdue' ? C.overdue : b.tone === 'today' ? C.today : C.dim;
       t.lineLimit = L.detail;
     }
-    w.addSpacer(family === 'small' ? 3 : 6);
+    w.addSpacer(small ? 3 : 6);
   }
   if (total > shown) {
-    const more = w.addText('+' + (total - shown) + ' more in Duet');
+    const more = w.addText('+' + (total - shown) + ' more' + (opts.moreWhere ? ' in ' + opts.moreWhere : ''));
     more.font = Font.systemFont(10);
     more.textColor = C.dim;
   }
+}
+
+function drawTasks(w, family, view, data, now) {
+  const items = pickTasks(data.tasks, view.list, now);
+  const name = view.list === 'work' ? 'Work' : 'Personal';
+  w.url = FOCUS_URL;
+  drawDigest(w, family, name, items.length ? items.length + ' to do' : '', tasksToDigest(items),
+    { lockTitle: name + ' · ' + items.length, moreWhere: 'Focus', fyiDim: false, compactMedium: true });
+}
+
+function drawAgent(w, family, view, data, now) {
+  const a = data.agent;
+  const title = (a && a.title) || AGENT_TITLES[view.key] || view.key;
+  let d;
+  if (!a) d = { headline: 'Waiting for the first sync.', blocks: [] };
+  else if (a.status === 'no_run_yet') d = { headline: "Hasn't run yet.", blocks: [] };
+  else d = parseDigest(a.output);
+  w.url = a && /^https:\/\//.test(a.link || '') ? a.link : DUET_URL;
+  drawDigest(w, family, title, a && a.ran_at ? whenText(a.ran_at, now) : '', d,
+    { failed: a && a.status === 'failed', moreWhere: 'Duet', fyiDim: true });
 }
 
 function build(view, data, family) {
