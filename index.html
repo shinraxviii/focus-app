@@ -3281,6 +3281,11 @@
   @media (min-width: 900px) { .agent-wide { grid-column: span 2; } }
   .agent-more { align-self: flex-start; margin-top: 8px; background: none; border: 0; padding: 0;
     font: inherit; font-size: 11px; color: var(--text-muted); text-decoration: underline; cursor: pointer; }
+  .agent-title-link { color: inherit; text-decoration: none; }
+  .agent-title-link:hover { text-decoration: underline; }
+  .agent-open-duet { align-self: flex-start; margin-top: 12px; padding: 7px 14px; border: 1px solid var(--border);
+    border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--text); text-decoration: none; background: var(--surface2); }
+  .agent-open-duet:hover { border-color: var(--text-muted); }
   .agent-foot { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 10px; color: var(--text-muted); letter-spacing: 0.04em; }
   .agent-badge { color: #e5534b; font-weight: 600; }
   .agent-good { color: var(--agent-good); font-weight: 600; }
@@ -14799,6 +14804,10 @@ onAuthStateChanged(auth, async user => {
     return out.join('');
   }
 
+  function safeLink(u) {
+    try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch (_) { return ''; }
+  }
+
   function when(iso) {
     const t = Date.parse(iso);
     if (!t) return '';
@@ -14832,11 +14841,16 @@ onAuthStateChanged(auth, async user => {
       foot = '<div class="agent-foot">' + bits.join(' · ') + '</div>';
     }
     if (e && /^####\s/m.test(e.output || '')) cls += ' agent-wide';
+    // "Open in Duet": the agent's channel, so an update can be acted on right away.
+    const link = e && safeLink(e.link);
+    const title = esc((e && e.title) || a.title);
+    const open = link ? '<a class="agent-open-duet" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">Open in Duet<span aria-hidden="true"> \u203A</span></a>' : '';
     return '<div class="digest-card agent-card' + cls + '" data-agent="' + esc(a.key) + '">' +
-      '<div class="digest-card-header"><span class="digest-card-title">' + esc((e && e.title) || a.title) + '</span>' +
+      '<div class="digest-card-header"><span class="digest-card-title">' +
+      (link ? '<a class="agent-title-link" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' + title + '</a>' : title) + '</span>' +
       '<span class="digest-card-updated">' + esc(updated) + '</span></div>' +
       '<div class="agent-body">' + body + '</div>' +
-      '<button type="button" class="agent-more" hidden>Show more</button>' + foot + '</div>';
+      '<button type="button" class="agent-more" hidden>Show more</button>' + open + foot + '</div>';
   }
 
   function render() {
