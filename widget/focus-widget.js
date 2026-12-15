@@ -147,6 +147,7 @@ function parseDigest(md) {
   for (const raw of lines) {
     const line = raw.trim();
     if (!line) { last = null; continue; }
+    if (/^Task:\s/.test(line)) continue;                             // Duet's internal task links
     if (/^\|?\s*:?-{3,}/.test(line)) continue;                      // table separator
     let m;
     if ((m = line.match(/^#{1,6}\s+(.*)/))) { out.blocks.push({ type: 'section', text: plain(m[1].split(' · ')[0]) }); last = null; continue; }
@@ -156,11 +157,15 @@ function parseDigest(md) {
       out.blocks.push({ type: 'text', text: line.slice(1, -1).split('|').map((c) => plain(c)).filter(Boolean).join(' · ') });
       last = null; continue;
     }
-    if (last && /^\s{2,}\S/.test(raw)) { last.text += ' ' + plain(line); continue; } // wrapped item line
+    if (last && /^\s{2,}\S/.test(raw)) { last.text = (last.text ? last.text + ' ' : '') + plain(line); continue; } // wrapped item line
     const bare = plain(line);
     if (/^\*\*[^*]+\*\*:?$/.test(line) || (out.headline && bare.length <= 40 && !/[.!?]$/.test(bare))) {
       out.blocks.push({ type: 'section', text: bare.replace(/:$/, '') }); last = null; continue;
     }
+    // A greeting ("Hello, hello, Andre!", "Good morning!") isn't the headline.
+    if (!out.headline && !out.blocks.length && /^(hello|hi|hey|good (morning|afternoon|evening))\b.{0,40}!$/i.test(bare)) continue;
+    // The sync's "Morning brief (the latest check-in ... had nothing new)" line.
+    if (!out.headline && !out.blocks.length && /^Morning brief \(.*\)$/i.test(bare)) continue;
     if (!out.headline && !out.blocks.length) {
       // "Your Corazon Butler digest: 2 things need you" -> kicker "Corazon Butler digest".
       if ((m = bare.match(/^Your ([^:]{3,40}):\s*(.*)$/))) {
@@ -194,7 +199,7 @@ function tagTone(tag) {
   const t = String(tag || '').toLowerCase();
   if (/overdue|past due|urgent/.test(t)) return 'overdue';
   if (/action|due|needs/.test(t)) return 'today';
-  if (/good|deal|paid|done/.test(t)) return 'good';
+  if (/good|deal|paid|done|new/.test(t)) return 'good';
   return null;
 }
 // ==x== is good (green), =!x!= is bad (red), as in the Focus Agents tab.
@@ -445,14 +450,20 @@ function drawDigest(w, family, title, right, d, opts) {
     L.budget -= family === 'medium' ? 50 : 56;
     w.addSpacer(2);
   }
-  // Items with their group headings; text blocks only when there are no items.
-  const blocks = items.length ? d.blocks.filter((b) => b.type !== 'text') : d.blocks;
+  // Items with their group headings. Text blocks only when there are no items,
+  // except a short sentence after the items, which shows as a gray FYI row.
+  const blocks = items.length
+    ? d.blocks.filter((b, i) => b.type !== 'text' || (b.text.length <= 140 && /[.!]$/.test(b.text) &&
+        d.blocks.slice(0, i).some((x) => x.type === 'item') && !/^Corazon Butler · /.test(b.text)))
+      .map((b) => (b.type === 'text' ? { type: 'item', n: null, label: b.text, text: '', fyi: true } : b))
+    : d.blocks;
   const total = blocks.filter((b) => b.type !== 'section').length;
   // Compact (tasks in medium): one line per item, short detail on the right.
   const compact = opts.compactMedium && family === 'medium';
   const chars = family === 'medium' ? 50 : 48; // characters per detail line, roughly
   const detailLines = (b) => (L.detail && b.label && b.text ? Math.min(L.detail, Math.ceil(b.text.length / chars)) : 0);
   const rowH = (b) => b.type === 'text' ? 16 * (L.detail + 1) + 4
+    : b.fyi ? (L.detail && b.label.length > chars ? 30 : 16) + (small ? 3 : 6)
     : compact ? 22 : 16 + 14 * detailLines(b) + (small ? 3 : 6);
   let left = L.budget;
   let shown = 0;
@@ -492,7 +503,8 @@ function drawDigest(w, family, title, right, d, opts) {
     const name = nameRow.addText(b.label || b.text);
     name.font = b.n != null || b.tag ? Font.semiboldSystemFont(small ? 11 : 12) : Font.systemFont(small ? 11 : 12);
     name.textColor = b.n == null && !b.tag && opts.fyiDim ? C.dim : C.text;
-    name.lineLimit = 1;
+    name.lineLimit = b.fyi && L.detail ? 2 : 1;
+    if (b.fyi) { name.font = Font.systemFont(small ? 11 : 12); name.textColor = C.dim; }
     if (b.tag && !small) { nameRow.addSpacer(); pill(nameRow, b.tag, b.tone); }
     if (compact) {
       row.centerAlignContent();

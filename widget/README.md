@@ -75,3 +75,26 @@ The Agents tab sync turns Corazon Butler's card into this Markdown, which both t
 
 `==x==` is green and `=!x!=` is red. Rows can have the status Overdue, Action, Good deal or FYI. Older posts (numbered items, plain bullets) still work.
 
+## The Morning Brief format
+
+Use the parameter `morning-brief`. The sync writes the brief (or the latest check-in that posted) in the same shape:
+
+```
+<the brief's summary sentence, without the greeting>
+
+- **Needs you:** 1 · today
+- **Urgent:** =!1!= · <a few words>          (plain "0 · none" when nothing is urgent)
+- **New tasks:** ==1== · on your task page    (plain 0 when none)
+- **Last check:** 6:26 AM · morning brief     (or "· nothing new" / "· 2 updates" for a check-in)
+
+### Today
+- **Call C Perez about the sprinkler valve** [Action]: one or two sentences.
+
+### Also
+- **Kitchen plumber** [New task]: Added to your task page from your Dec 14 ask.
+```
+
+Statuses: Urgent (red), Action (orange), New task (green), FYI (gray). A raw brief post also displays well:
+the greeting is skipped, the summary line becomes the headline, the picks become rows, and Duet's
+internal `Task:` lines are hidden.
+
