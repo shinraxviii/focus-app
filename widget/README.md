@@ -1,0 +1,41 @@
+# Focus iPhone widget
+
+A Home Screen and Lock Screen widget for Focus, built with [Scriptable](https://scriptable.app).
+One script shows any of three views, chosen per widget:
+
+| Parameter  | Shows |
+|------------|-------|
+| `personal` | Personal to-dos (To Do section), in Focus's order, with due dates and sub-item progress |
+| `work`     | Work to-dos, the same way |
+| `corazon`  | The latest Corazon Butler output from the Agents tab (`morning-brief`, `card-hunter`, `lfto` also work) |
+
+## Setup (about 5 minutes)
+
+1. Install **Scriptable** from the App Store (free).
+2. Get the script onto the phone: open `widget/focus-widget.js` on GitHub, tap **Raw**, copy everything.
+   In Scriptable tap **+**, paste, and rename the script to **Focus**.
+3. Get your connector link: the one Claude uses, `https://focus-proxy.vercel.app/api/mcp?t=...`.
+   It's in your Focus connector's settings in Claude, or in a desktop browser on Focus open the
+   console and run `copy(window._fbClaudeLink())`.
+4. In Scriptable, tap the **Focus** script to run it, then paste the link. The script tests the
+   sign-in and says "Connected." The link is stored in the iPhone Keychain, not in the script.
+5. Long-press the Home Screen > **+** > **Scriptable** > pick a size > **Add Widget**. Long-press it >
+   **Edit Widget**: Script = **Focus**, When Interacting = **Open URL**, Parameter = `personal`.
+   Repeat with `work` and `corazon`, or stack them in a Smart Stack.
+
+Lock Screen widgets (rectangular and inline) work the same way.
+
+## How it works
+
+- The script swaps the connector link's Firebase refresh token for a short-lived sign-in at
+  `securetoken.googleapis.com`, then reads `users/{uid}/data/tasks` and `users/{uid}/data/agents`
+  from the Firestore REST API. Your Firestore security rules still apply, and there's no server in between.
+- iOS refreshes widgets on its own schedule, usually every 15 to 60 minutes. Corazon Butler's card
+  changes when its scheduled sync writes to the Agents tab (about 4 times a day).
+- If the phone is offline, the widget shows the last data it loaded, marked "Offline · as of ...".
+- Tapping a task widget opens Focus (`FOCUS_URL` at the top of the script). Tapping the Corazon widget
+  runs your "Open Duet" Shortcut, the same as the Agents tab's Open in Duet button.
+- Run the script in Scriptable again any time to preview a widget, paste a new link, or sign out.
+
+If you sign out of Focus everywhere or revoke the token, the widget says the link no longer works;
+run the script and paste the new link.
