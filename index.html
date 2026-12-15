@@ -14804,6 +14804,8 @@ onAuthStateChanged(auth, async user => {
     return out.join('');
   }
 
+  const DUET_SHORTCUT = /iPhone|iPad|Macintosh/.test(navigator.userAgent)
+    ? 'shortcuts://run-shortcut?name=' + encodeURIComponent('Open Duet') : '';
   function safeLink(u) {
     try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch (_) { return ''; }
   }
@@ -14842,12 +14844,16 @@ onAuthStateChanged(auth, async user => {
     }
     if (e && /^####\s/m.test(e.output || '')) cls += ' agent-wide';
     // "Open in Duet": the agent's channel, so an update can be acted on right away.
-    const link = e && safeLink(e.link);
+    // A channel link if the card has one; otherwise, on Apple devices, run the
+    // user's "Open Duet" Shortcut (Apple's shortcuts://run-shortcut link), which
+    // opens the Duet app, since the app has no links of its own.
+    const link = (e && safeLink(e.link)) || (e && DUET_SHORTCUT) || '';
     const title = esc((e && e.title) || a.title);
-    const open = link ? '<a class="agent-open-duet" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">Open in Duet<span aria-hidden="true"> \u203A</span></a>' : '';
+    const tgt = link.startsWith('https:') ? ' target="_blank" rel="noopener noreferrer"' : '';
+    const open = link ? '<a class="agent-open-duet" href="' + esc(link) + '"' + tgt + '>Open in Duet<span aria-hidden="true"> \u203A</span></a>' : '';
     return '<div class="digest-card agent-card' + cls + '" data-agent="' + esc(a.key) + '">' +
       '<div class="digest-card-header"><span class="digest-card-title">' +
-      (link ? '<a class="agent-title-link" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' + title + '</a>' : title) + '</span>' +
+      (link ? '<a class="agent-title-link" href="' + esc(link) + '"' + tgt + '>' + title + '</a>' : title) + '</span>' +
       '<span class="digest-card-updated">' + esc(updated) + '</span></div>' +
       '<div class="agent-body">' + body + '</div>' +
       '<button type="button" class="agent-more" hidden>Show more</button>' + open + foot + '</div>';
