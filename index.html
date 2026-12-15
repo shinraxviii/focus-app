@@ -3243,38 +3243,63 @@
   .agent-card .digest-card-updated { text-align: right; }
   .agent-body { max-height: 320px; overflow: hidden; position: relative; }
   .agent-open .agent-body, .agent-wide .agent-body { max-height: none; }
-  .agent-output { font-size: 13px; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
-  .agent-output p { margin: 0 0 8px; }
-  .agent-output ul, .agent-output ol { margin: 0 0 8px; padding-left: 26px; }
-  .agent-output li { margin-bottom: 4px; }
-  .agent-output a { color: var(--accent, inherit); }
+  /* Card content is styled like Claude's own cards and widgets in Duet:
+     system sans text, label/value field rows, bold first table column,
+     blue links with a muted second line, soft green/red ratings. */
+  .agent-card { --agent-good: #6cc070; --agent-bad: #ef8a8a; --agent-link: #8ab4f8; }
+  html.light .agent-card { --agent-good: #2e8b3e; --agent-bad: #c94a4a; --agent-link: #2f6fd6; }
+  .agent-output { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; letter-spacing: 0; }
+  .agent-output p { margin: 0 0 10px; }
+  .agent-output ul, .agent-output ol { margin: 0 0 10px; padding-left: 22px; }
+  .agent-output li { margin-bottom: 6px; }
+  .agent-output a { color: var(--agent-link); text-decoration: underline; text-underline-offset: 2px; }
   .agent-output code { font-size: 12px; background: var(--surface2); padding: 0 4px; border-radius: 4px; }
-  .agent-h { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin: 10px 0 6px; }
-  .agent-table-wrap { overflow-x: auto; margin: 0 0 8px; }
-  .agent-table { border-collapse: collapse; font-size: 12px; width: 100%; }
-  .agent-table th, .agent-table td { text-align: left; vertical-align: top; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--border); }
-  .agent-table th { white-space: nowrap; }
-  .agent-table td:not(:first-child):not(:last-child) { white-space: nowrap; }
+  .agent-output strong { font-weight: 600; }
+  .agent-h { font-size: 16px; font-weight: 600; color: var(--text); margin: 4px 0 10px; }
+  .agent-fields { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 20px; margin: 0 0 12px; }
+  .agent-field-label { color: var(--text-muted); }
+  .agent-field-value { color: var(--text); }
+  .agent-pos { color: var(--agent-good); }
+  .agent-neg { color: var(--agent-bad); }
+  .agent-table-wrap { overflow-x: auto; margin: 0 0 10px; }
+  .agent-table { border-collapse: collapse; font-size: 13.5px; width: 100%; }
+  .agent-table th, .agent-table td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; }
+  .agent-table tbody tr + tr td { border-top: 1px solid var(--border); }
+  .agent-table thead th { border-bottom: 1px solid var(--border); }
+  .agent-table th { white-space: nowrap; font-weight: 600; font-size: 12.5px; color: var(--text-muted); }
+  .agent-table td:not(:first-child) { white-space: nowrap; }
+  @media (max-width: 600px) {
+    .agent-table { font-size: 12.5px; }
+    .agent-table th, .agent-table td { padding-right: 8px; }
+    .agent-table th { font-size: 11.5px; }
+    .agent-table td:first-child { min-width: 0; }
+  }
   .agent-table td:first-child { min-width: 110px; }
+  .agent-table td.agent-lead { font-weight: 600; white-space: nowrap; }
+  .agent-cell-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
   @media (min-width: 900px) { .agent-wide { grid-column: span 2; } }
-  .agent-table th { font-weight: 600; color: var(--text-muted); }
   .agent-more { align-self: flex-start; margin-top: 8px; background: none; border: 0; padding: 0;
     font: inherit; font-size: 11px; color: var(--text-muted); text-decoration: underline; cursor: pointer; }
   .agent-foot { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 10px; color: var(--text-muted); letter-spacing: 0.04em; }
   .agent-badge { color: #e5534b; font-weight: 600; }
-  .agent-good { color: #3fb950; font-weight: 600; }
+  .agent-good { color: var(--agent-good); font-weight: 600; }
   .agent-fair { color: var(--text); font-weight: 600; }
-  .agent-bad { color: #e5534b; font-weight: 600; }
+  .agent-bad { color: var(--agent-bad); font-weight: 600; }
   .agent-muted { color: var(--text-muted); }
   .agent-group { border-top: 1px solid var(--border); }
-  .agent-group:last-of-type { border-bottom: 1px solid var(--border); margin-bottom: 8px; }
-  .agent-group summary { list-style: none; cursor: pointer; padding: 10px 0; display: flex; align-items: center; gap: 8px; }
+  .agent-group:last-of-type { border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+  .agent-group summary { list-style: none; cursor: pointer; padding: 12px 0; display: flex; align-items: center; gap: 10px; }
   .agent-group summary::-webkit-details-marker { display: none; }
-  .agent-group summary::before { content: '\203A'; color: var(--text-muted); font-size: 16px; transition: transform .15s; }
-  .agent-group[open] summary::before { transform: rotate(90deg); }
-  .agent-group-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .agent-sub { font-size: 11px; color: var(--text-muted); }
-  .agent-badge-deal { font-size: 12px; white-space: nowrap; }
+  .agent-group summary::before { content: ''; flex: none; width: 7px; height: 7px; margin: 0 4px 0 2px;
+    border-right: 1.5px solid var(--text-muted); border-bottom: 1.5px solid var(--text-muted);
+    transform: rotate(-45deg); transition: transform .15s; }
+  .agent-group[open] summary::before { transform: rotate(45deg); }
+  .agent-group-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .agent-group-name strong { font-size: 15px; }
+  .agent-sub { font-size: 13px; color: var(--text-muted); }
+  .agent-badge-deal { font-size: 13px; font-weight: 600; white-space: nowrap; text-align: right; }
+  .agent-badge-deal.agent-muted { font-weight: 400; }
   .agent-failed { border-color: rgba(229, 83, 75, 0.5); }
 
   /* ── D20 (Digest › TCG) ─────────────────────────────────── */
@@ -14675,19 +14700,35 @@ onAuthStateChanged(auth, async user => {
     return esc(s)
       .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, t, u) =>
         '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + t + '</a>')
+      // Ratings in prose (Card Hunter's legend) keep their color.
+      .replace(/\*\*(Good|Fair|Bad)\*\*/g, (m, r) => '<strong class="agent-' + r.toLowerCase() + '">' + r + '</strong>')
       .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      // ==value== is a positive (green) value, =!value!= a negative (red) one, like Duet's field tones.
+      .replace(/==([^=]+)==/g, '<span class="agent-pos">$1</span>')
+      .replace(/=!([^!]+)!=/g, '<span class="agent-neg">$1</span>')
       .replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1<em>$2</em>')
       .replace(/`([^`]+)`/g, '<code>$1</code>');
   }
   const cells = (line) => line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
   // Card Hunter's deal ratings: Good / Fair / Bad / No data, colored like its widget.
   const DEAL = { 'good': 'agent-good', 'fair': 'agent-fair', 'bad': 'agent-bad', 'no data': 'agent-muted', 'none': 'agent-muted' };
-  function cell(c) {
+  // A cell's trailing "(note)" goes on a muted second line, as in Duet's widgets,
+  // when the cell is a link ("[CGC 9](url) (or offer)") or the note is words
+  // outside the first column ("Dec 14 (price down)"). "$27.91 (now)" stays inline.
+  function cell(c, col) {
     const k = DEAL[c.toLowerCase()];
-    return k ? '<span class="' + k + '">' + esc(c) + '</span>' : inline(c);
+    if (k) return { cls: '', html: '<span class="' + k + '">' + esc(c) + '</span>' };
+    const m = c.match(/^(.*\S)\s+\(([^()]+)\)$/);
+    const isLink = /^\[[^\]]+\]\([^)]+\)/.test(c);
+    if (m && (isLink || (col > 0 && /^[A-Za-z]/.test(m[2])))) {
+      return { cls: '', html: inline(m[1]) + '<div class="agent-cell-sub">' + inline(m[2]) + '</div>' };
+    }
+    return { cls: col === 0 && !isLink ? 'agent-lead' : '', html: inline(c) };
   }
   function badge(html) {
-    return html.replace(/Best: (Good|Fair|Bad|No data)/, (m, r) => '<span class="agent-badge-deal ' + DEAL[r.toLowerCase()] + '">Best: ' + r + '</span>');
+    const m = html.match(/^(Best: )?(Good|Fair|Bad)$/);
+    if (m) return '<span class="agent-badge-deal ' + DEAL[m[2].toLowerCase()] + '">' + html + '</span>';
+    return '<span class="agent-badge-deal agent-muted">' + html + '</span>'; // No data, None, Pending
   }
   // Small Markdown subset: headings, paragraphs, bullet and numbered lists, pipe tables.
   function md(src) {
@@ -14704,7 +14745,10 @@ onAuthStateChanged(auth, async user => {
         while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(cells(lines[i++]));
         out.push('<div class="agent-table-wrap"><table class="agent-table"><thead><tr>' +
           head.map((h) => '<th>' + inline(h) + '</th>').join('') + '</tr></thead><tbody>' +
-          rows.map((r) => '<tr>' + r.map((c) => '<td>' + cell(c) + '</td>').join('') + '</tr>').join('') +
+          rows.map((r) => '<tr>' + r.map((c, col) => {
+            const x = cell(c, col);
+            return '<td' + (x.cls ? ' class="' + x.cls + '"' : '') + '>' + x.html + '</td>';
+          }).join('') + '</tr>').join('') +
           '</tbody></table></div>');
         continue;
       }
@@ -14724,6 +14768,19 @@ onAuthStateChanged(auth, async user => {
       const h = line.match(/^#{1,6}\s+(.*)/);
       if (h) { out.push('<div class="agent-h">' + inline(h[1]) + '</div>'); i++; continue; }
       const listRe = /^\s*([-*•]|\d+[.)])\s+/;
+      // A bullet list of short "**Label:** value" lines is a card's fields: label/value rows.
+      const fieldRe = /^\s*[-*•]\s+\*\*([^*]+?):?\*\*:?\s+(.+)$/;
+      if (fieldRe.test(line)) {
+        let j = i;
+        const rows = [];
+        while (j < lines.length && fieldRe.test(lines[j])) { const f = lines[j++].match(fieldRe); rows.push(f); }
+        if (rows.length >= 2 && rows.every((f) => f[2].length <= 60) && !(j < lines.length && /^\s{2,}\S/.test(lines[j]))) {
+          out.push('<div class="agent-fields">' + rows.map((f) =>
+            '<span class="agent-field-label">' + inline(f[1]) + '</span><span class="agent-field-value">' + inline(f[2]) + '</span>').join('') + '</div>');
+          i = j;
+          continue;
+        }
+      }
       if (listRe.test(line)) {
         const ordered = /^\s*\d/.test(line);
         const items = [];
