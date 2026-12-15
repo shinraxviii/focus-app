@@ -3233,6 +3233,33 @@
   }
 
 
+  /* ── Agents (Digest › Agents) ───────────────────────────── */
+  .agents-note { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    font-size: 11px; color: var(--text-muted); padding: 0 4px; }
+  .agents-grid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; align-items: start; }
+  @media (max-width: 600px) { .agents-grid { grid-template-columns: minmax(0, 1fr); } }
+  .agent-card { min-width: 0; }
+  .agent-card .digest-card-header { gap: 12px; }
+  .agent-card .digest-card-updated { text-align: right; }
+  .agent-body { max-height: 320px; overflow: hidden; position: relative; }
+  .agent-open .agent-body { max-height: none; }
+  .agent-output { font-size: 13px; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
+  .agent-output p { margin: 0 0 8px; }
+  .agent-output ul, .agent-output ol { margin: 0 0 8px; padding-left: 26px; }
+  .agent-output li { margin-bottom: 4px; }
+  .agent-output a { color: var(--accent, inherit); }
+  .agent-output code { font-size: 12px; background: var(--surface2); padding: 0 4px; border-radius: 4px; }
+  .agent-h { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin: 10px 0 6px; }
+  .agent-table-wrap { overflow-x: auto; margin: 0 0 8px; }
+  .agent-table { border-collapse: collapse; font-size: 12px; width: 100%; }
+  .agent-table th, .agent-table td { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .agent-table th { font-weight: 600; color: var(--text-muted); }
+  .agent-more { align-self: flex-start; margin-top: 8px; background: none; border: 0; padding: 0;
+    font: inherit; font-size: 11px; color: var(--text-muted); text-decoration: underline; cursor: pointer; }
+  .agent-foot { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 10px; color: var(--text-muted); letter-spacing: 0.04em; }
+  .agent-badge { color: #e5534b; font-weight: 600; }
+  .agent-failed { border-color: rgba(229, 83, 75, 0.5); }
+
   /* ── D20 (Digest › TCG) ─────────────────────────────────── */
   :root { --d20-shadow: rgba(0,0,0,0.5); }
   html.light { --d20-shadow: rgba(0,0,0,0.14); }
@@ -3933,6 +3960,18 @@ window._fbWatchDoc = (name, onRemote) => {
     if (Array.isArray(remote)) onRemote(remote);
   }, () => {}); // listener errors (offline, signed out): keep the local copy
 };
+// The Agents tab's cards: users/{uid}/data/agents = { agents: "<JSON object>" },
+// written by the Focus connector's set_agent_update tool. onData(obj) fires on
+// every change. Returns an unsubscribe.
+window._fbWatchAgents = (onData) => {
+  if (!currentUser) return null;
+  const ref = doc(db, 'users', currentUser.uid, 'data', 'agents');
+  return onSnapshot(ref, (snap) => {
+    let obj = {};
+    try { obj = snap.exists() ? JSON.parse(snap.data().agents || '{}') : {}; } catch (_) { return; }
+    if (obj && typeof obj === 'object' && !Array.isArray(obj)) onData(obj);
+  }, () => {});
+};
 // ── EDITION: owner or friend ─────────────────────────────────
 // config/access = { ownerUid, friends: [lowercased emails], people }. Firestore's
 // rules (kept in the Firebase console) let only the owner read or write it,
@@ -4168,6 +4207,7 @@ onAuthStateChanged(auth, async user => {
     <button class="digest-sub-tab" data-friends data-subtab="sports">Sports</button>
     <button class="digest-sub-tab" data-subtab="gaming">Magic</button>
     <button class="digest-sub-tab" data-friends data-subtab="wow">WoW</button>
+    <button class="digest-sub-tab" data-subtab="agents">Agents</button>
     <button class="digest-sub-tab" data-subtab="sorcery">Sorcery</button>
     <button class="digest-sub-tab" data-subtab="hobbies">Hobbies</button>
   </div>
@@ -4433,6 +4473,12 @@ onAuthStateChanged(auth, async user => {
   </div>
 
   <!-- SORCERY -->
+  <!-- AGENTS: latest output of each scheduled Claude agent (owner only) -->
+  <div class="digest-grid digest-subtab-content" id="subtab-agents" style="display:none;">
+    <div class="agents-note full-width"><span>Latest output from your Claude agents, synced 4 times a day.</span><span id="agents-synced"></span></div>
+    <div class="agents-grid full-width" id="agents-grid"></div>
+  </div>
+
   <div class="digest-grid digest-subtab-content" id="subtab-sorcery" style="display:none;">
     <!-- SORCERY: CONTESTED REALM -->
     <div class="digest-card">
@@ -5264,6 +5310,7 @@ onAuthStateChanged(auth, async user => {
     loadDigest(); // preload digest data in background
     if (window._d20OnUserReady) window._d20OnUserReady(); // merge the roll log from the cloud
     if (window._wowOnUserReady) window._wowOnUserReady(); // WoW tab: main character, tracked list, level history
+    if (window._agentsOnUserReady) window._agentsOnUserReady(); // Agents tab: live cards from the cloud
   };
 
   async function handleLogin() {
@@ -14580,6 +14627,148 @@ onAuthStateChanged(auth, async user => {
   // Load in the background at startup, so the character, guild and daily snapshot
   // are ready before the tab is opened (and happen even if it isn't).
   setTimeout(() => { if (!loaded) { lastLoad = Date.now(); loadAll(); } }, 1500);
+})();
+</script>
+<script>
+// ── AGENTS (Digest › Agents, owner only) ─────────────────────
+// One card per scheduled Claude agent, showing its latest output. A Claude
+// scheduled task syncs them about 4 times a day into users/{uid}/data/agents
+// through the Focus connector's set_agent_update tool; this only reads.
+(function () {
+  const AGENTS = [
+    { key: 'morning-brief', title: 'Morning Brief' },
+    { key: 'corazon', title: 'Corazon Butler' },
+    { key: 'card-hunter', title: 'Card Hunter' },
+    { key: 'lfto', title: 'LFTO Equity' },
+  ];
+  const grid = document.getElementById('agents-grid');
+  if (!grid) return;
+  let data = {};
+  let unsub = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  // Inline Markdown on already-escaped text: links (http/https only), bold, italics, code.
+  function inline(s) {
+    return esc(s)
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, t, u) =>
+        '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + t + '</a>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1<em>$2</em>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>');
+  }
+  const cells = (line) => line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+  // Small Markdown subset: headings, paragraphs, bullet and numbered lists, pipe tables.
+  function md(src) {
+    const lines = String(src || '').replace(/\r/g, '').split('\n');
+    const out = [];
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      if (!line.trim()) { i++; continue; }
+      if (/^\s*\|/.test(line) && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
+        const head = cells(line);
+        i += 2;
+        const rows = [];
+        while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(cells(lines[i++]));
+        out.push('<div class="agent-table-wrap"><table class="agent-table"><thead><tr>' +
+          head.map((h) => '<th>' + inline(h) + '</th>').join('') + '</tr></thead><tbody>' +
+          rows.map((r) => '<tr>' + r.map((c) => '<td>' + inline(c) + '</td>').join('') + '</tr>').join('') +
+          '</tbody></table></div>');
+        continue;
+      }
+      const h = line.match(/^#{1,6}\s+(.*)/);
+      if (h) { out.push('<div class="agent-h">' + inline(h[1]) + '</div>'); i++; continue; }
+      const listRe = /^\s*([-*•]|\d+[.)])\s+/;
+      if (listRe.test(line)) {
+        const ordered = /^\s*\d/.test(line);
+        const items = [];
+        while (i < lines.length && listRe.test(lines[i])) {
+          let item = lines[i++].replace(listRe, '');
+          while (i < lines.length && lines[i].trim() && !listRe.test(lines[i]) && /^\s{2,}/.test(lines[i])) item += ' ' + lines[i++].trim();
+          items.push('<li>' + inline(item) + '</li>');
+        }
+        out.push((ordered ? '<ol>' : '<ul>') + items.join('') + (ordered ? '</ol>' : '</ul>'));
+        continue;
+      }
+      const para = [];
+      while (i < lines.length && lines[i].trim() && !listRe.test(lines[i]) && !/^\s*\|/.test(lines[i]) && !/^#{1,6}\s/.test(lines[i])) para.push(lines[i++].trim());
+      out.push('<p>' + para.map(inline).join('<br>') + '</p>');
+    }
+    return out.join('');
+  }
+
+  function when(iso) {
+    const t = Date.parse(iso);
+    if (!t) return '';
+    const d = new Date(t);
+    const now = new Date();
+    const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const dayDiff = Math.round((new Date(d.toDateString()) - new Date(now.toDateString())) / 864e5);
+    if (dayDiff === 0) return 'today ' + time;
+    if (dayDiff === -1) return 'yesterday ' + time;
+    if (dayDiff === 1) return 'tomorrow ' + time;
+    return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + time;
+  }
+
+  function card(a) {
+    const e = data[a.key];
+    let body, updated = '', foot = '', cls = '';
+    if (!e) {
+      body = '<span class="digest-loading">Waiting for the first sync.</span>';
+    } else if (e.status === 'no_run_yet') {
+      body = '<span class="digest-loading">Hasn\'t run yet.</span>';
+    } else {
+      body = '<div class="agent-output">' + md(e.output) + '</div>';
+      if (e.status === 'failed') cls = ' agent-failed';
+    }
+    if (e && e.ran_at) updated = 'Ran ' + when(e.ran_at);
+    if (e) {
+      const bits = [];
+      if (e.status === 'failed') bits.push('<span class="agent-badge">Last run failed</span>');
+      if (e.schedule) bits.push(esc(e.schedule));
+      if (e.next_run_at) bits.push('Next ' + esc(when(e.next_run_at)));
+      foot = '<div class="agent-foot">' + bits.join(' · ') + '</div>';
+    }
+    return '<div class="digest-card agent-card' + cls + '" data-agent="' + esc(a.key) + '">' +
+      '<div class="digest-card-header"><span class="digest-card-title">' + esc((e && e.title) || a.title) + '</span>' +
+      '<span class="digest-card-updated">' + esc(updated) + '</span></div>' +
+      '<div class="agent-body">' + body + '</div>' +
+      '<button type="button" class="agent-more" hidden>Show more</button>' + foot + '</div>';
+  }
+
+  function render() {
+    const known = AGENTS.map((a) => a.key);
+    const extra = Object.keys(data).filter((k) => !known.includes(k)).map((k) => ({ key: k, title: data[k].title || k }));
+    grid.innerHTML = AGENTS.concat(extra).map(card).join('');
+    const synced = Object.values(data).map((e) => Date.parse(e.synced_at) || 0).reduce((a, b) => Math.max(a, b), 0);
+    const note = document.getElementById('agents-synced');
+    if (note) note.textContent = synced ? 'Synced ' + when(new Date(synced).toISOString()) : '';
+    // Long outputs start clamped with a Show more toggle.
+    grid.querySelectorAll('.agent-card').forEach((c) => {
+      const b = c.querySelector('.agent-body');
+      const btn = c.querySelector('.agent-more');
+      if (b.querySelector('.agent-output') && b.clientHeight > 0 && b.scrollHeight > b.clientHeight + 4) {
+        btn.hidden = false;
+        btn.onclick = () => {
+          const open = c.classList.toggle('agent-open');
+          btn.textContent = open ? 'Show less' : 'Show more';
+        };
+      }
+    });
+  }
+
+  window._agentsOnUserReady = function () {
+    if (unsub) { unsub(); unsub = null; }
+    if (window.focusRole !== 'owner' || !window._fbWatchAgents) return;
+    unsub = window._fbWatchAgents((obj) => { data = obj || {}; render(); });
+  };
+  render();
+  // Re-measure clamps when the tab is first shown (hidden panels measure 0).
+  const tab = document.querySelector('.digest-sub-tab[data-subtab="agents"]');
+  if (tab) tab.addEventListener('click', () => setTimeout(render, 0));
 })();
 </script>
   <canvas id="complete-canvas"></canvas>
