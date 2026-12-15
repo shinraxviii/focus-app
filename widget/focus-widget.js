@@ -135,7 +135,9 @@ function parseDigest(md) {
   let last = null;
   const item = (n, body) => {
     // "**Title** [Status]: sentence" (the digest's rows) or "**Label:** value".
-    let m = body.match(/^\*\*(.+?)\*\*\s*\[([^\]]{2,20})\]:?\s*(.*)$/);
+    // The title may come without the ** (pasted prompts can lose asterisks).
+    let m = body.match(/^\*\*(.+?)\*\*\s*\[([^\]]{2,20})\]:?\s*(.*)$/) ||
+      body.match(/^([^\[\]*:]{2,60}?)\s*\[([^\]]{2,20})\]:\s*(.*)$/);
     if (m) {
       last = { type: 'item', n, label: plain(m[1]).replace(/:$/, ''), tag: m[2].trim(), tone: tagTone(m[2]), text: plain(m[3]) };
     } else {
