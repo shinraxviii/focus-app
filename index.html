@@ -8520,8 +8520,12 @@ onAuthStateChanged(auth, async user => {
         sub = 'lift';
         if (inclStr) subLine = '<div class="card-set">' + esc(inclStr) + '</div>';
       } else if (syn != null) {
-        big = (syn >= 0 ? '+' : '') + Math.round(syn * 100) + '%';
-        bigClass = 'card-price edhrec-syn ' + (syn >= 0 ? 'up' : 'down');
+        // One decimal: new cards often sit within a point of zero, and whole
+        // percents turned +0.3% into "+0%" and -0.1% into a red "0%".
+        const pct = Math.round(syn * 1000) / 10;
+        const dir = pct > 0 ? 'up' : (pct < 0 ? 'down' : 'flat');
+        big = (pct > 0 ? '+' : '') + pct.toFixed(1) + '%';
+        bigClass = 'card-price edhrec-syn ' + dir;
         sub = 'synergy';
         if (inclStr) subLine = '<div class="card-set">' + esc(inclStr) + '</div>';
       } else if (num != null && pot) {
