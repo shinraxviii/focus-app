@@ -7,7 +7,7 @@ One script shows any of three views, chosen per widget:
 |------------|-------|
 | `personal` | Personal to-dos (To Do section) in the Corazon digest's style: a one-line summary, then **Needs you** (overdue in red, due today in orange, numbered) and **Up next** (the rest, in your Focus order, dotted in the task's color), with due dates and sub-item progress |
 | `work`     | Work to-dos, the same way |
-| `corazon`  | The latest Corazon Butler digest, laid out like the post: headline, numbered "needs you" items (orange), FYI items (gray), and the House / From your other agents groups. `morning-brief`, `card-hunter`, `lfto` also work |
+| `corazon`  | The latest Corazon Butler digest, laid out like its Duet card: the four tiles (Needs you, Overdue, Good deals, LFTO close), then House and From your other agents rows with their status pills (Overdue red, Action orange, Good deal green, FYI gray). Small shows the tiles; medium the tiles and the most urgent row; large everything that fits. `morning-brief`, `card-hunter`, `lfto` also work |
 
 ## Setup (about 5 minutes)
 
@@ -53,4 +53,25 @@ run the script and paste the new link.
 Known issue, fixed: on iOS 26 the widget drew only while its Smart Stack was scrolling and went
 blank once it settled. The cause was light/dark switching colors (`Color.dynamic`); the script now
 uses fixed dark colors, and works in a Smart Stack. Don't reintroduce `Color.dynamic`.
+
+## The Corazon Butler format the widget reads
+
+The Agents tab sync turns Corazon Butler's card into this Markdown, which both the Focus Agents tab and the widget read:
+
+```
+<one plain sentence: how many things need you>
+
+- **Needs you:** 3 · house items
+- **Overdue:** =!1!= · pool invoice
+- **Good deals:** ==1== · from card hunter
+- **LFTO close:** $27.91 · ==+3.83%==
+
+### House
+- **Pool invoice** [Overdue]: Four Seasons, $350, was due Dec 8. No payment receipt yet.
+
+### From your other agents
+- **Card Hunter** [Good deal]: X-Men #1 CGC 4.5 at $6,235, 20% under recent sales.
+```
+
+`==x==` is green and `=!x!=` is red. Rows can have the status Overdue, Action, Good deal or FYI. Older posts (numbered items, plain bullets) still work.
 
