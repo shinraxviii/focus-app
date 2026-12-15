@@ -1,0 +1,56 @@
+# Focus iPhone widget
+
+A Home Screen and Lock Screen widget for Focus, built with [Scriptable](https://scriptable.app).
+One script shows any of three views, chosen per widget:
+
+| Parameter  | Shows |
+|------------|-------|
+| `personal` | Personal to-dos (To Do section) in the Corazon digest's style: a one-line summary, then **Needs you** (overdue in red, due today in orange, numbered) and **Up next** (the rest, in your Focus order, dotted in the task's color), with due dates and sub-item progress |
+| `work`     | Work to-dos, the same way |
+| `corazon`  | The latest Corazon Butler digest, laid out like the post: headline, numbered "needs you" items (orange), FYI items (gray), and the House / From your other agents groups. `morning-brief`, `card-hunter`, `lfto` also work |
+
+## Setup (about 5 minutes)
+
+1. Install **Scriptable** from the App Store (free).
+2. Get the script onto the phone: open `widget/focus-widget.js` on GitHub, tap **Raw**, copy everything.
+   In Scriptable tap **+**, paste, and rename the script to **Focus**.
+3. Get your connector link: the one Claude uses, `https://focus-proxy.vercel.app/api/mcp?t=...`.
+   It's in your Focus connector's settings in Claude, or in a desktop browser on Focus open the
+   console and run `copy(window._fbClaudeLink())`.
+4. In Scriptable, tap the **Focus** script to run it, then paste the link. The script tests the
+   sign-in and says "Connected." The link is stored in the iPhone Keychain, not in the script.
+5. Long-press the Home Screen > **+** > **Scriptable** > pick a size > **Add Widget**. Long-press it >
+   **Edit Widget**: Script = **Focus**, When Interacting = **Open URL**, Parameter = `personal`.
+   Repeat with `work` and `corazon`, or stack them in a Smart Stack.
+
+Lock Screen widgets (rectangular and inline) work the same way.
+
+## How it works
+
+- The script swaps the connector link's Firebase refresh token for a short-lived sign-in at
+  `securetoken.googleapis.com`, then reads `users/{uid}/data/tasks` and `users/{uid}/data/agents`
+  from the Firestore REST API. Your Firestore security rules still apply, and there's no server in between.
+- iOS refreshes widgets on its own schedule, usually every 15 to 60 minutes. Corazon Butler's card
+  changes when its scheduled sync writes to the Agents tab (about 4 times a day).
+- If the phone is offline, the widget shows the last data it loaded, marked "Offline · as of ...".
+- Tapping a task widget opens Focus (`FOCUS_URL` at the top of the script). Tapping the Corazon widget
+  runs your "Open Duet" Shortcut, the same as the Agents tab's Open in Duet button.
+- Run the script in Scriptable again any time to preview a widget, paste a new link, or sign out.
+
+If you sign out of Focus everywhere or revoke the token, the widget says the link no longer works;
+run the script and paste the new link.
+
+## If a widget is blank or shows an error
+
+1. Open Scriptable, tap the **Focus Widget** script, then **Run diagnostics**. It checks each step
+   (saved link, Google sign-in, reading tasks and agents, drawing every view and size) and lists
+   OK or FAIL for each. **Copy report** puts it on the clipboard to share. It never includes the link.
+2. **Preview** (Personal, Work or Corazon Butler, then a size) draws the widget inside the app.
+   If the preview looks right but the Home Screen widget stays blank, the script works and iOS
+   isn't running it: remove the widget and add it again, open Scriptable once, or restart the phone.
+3. Any error while the widget loads now shows as red text in the widget instead of a blank box.
+
+Known issue, fixed: on iOS 26 the widget drew only while its Smart Stack was scrolling and went
+blank once it settled. The cause was light/dark switching colors (`Color.dynamic`); the script now
+uses fixed dark colors, and works in a Smart Stack. Don't reintroduce `Color.dynamic`.
+
