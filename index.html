@@ -3203,8 +3203,8 @@
   /* Card content is styled like Claude's own cards and widgets in Duet:
      system sans text, label/value field rows, bold first table column,
      blue links with a muted second line, soft green/red ratings. */
-  .agent-card { --agent-good: #6cc070; --agent-bad: #ef8a8a; --agent-link: #8ab4f8; }
-  html.light .agent-card { --agent-good: #2e8b3e; --agent-bad: #c94a4a; --agent-link: #2f6fd6; }
+  .agent-card { --agent-good: #6cc070; --agent-bad: #ef8a8a; --agent-warn: #e8b04f; --agent-link: #8ab4f8; }
+  html.light .agent-card { --agent-good: #2e8b3e; --agent-bad: #c94a4a; --agent-warn: #b7791f; --agent-link: #2f6fd6; }
   .agent-output { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
     font-size: 14px; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; letter-spacing: 0; }
   .agent-output p { margin: 0 0 10px; }
@@ -3219,6 +3219,46 @@
   .agent-field-value { color: var(--text); }
   .agent-pos { color: var(--agent-good); }
   .agent-neg { color: var(--agent-bad); }
+  /* Corazon Butler's tiles ("- **Needs you:** 2 · house items") and status rows
+     ("- **Pool invoice** [Overdue]: ..."), drawn like its Duet widget. */
+  .agent-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 2px 0 14px; }
+  .agent-tile { background: var(--surface2); border-radius: 10px; padding: 9px 12px; min-width: 0; }
+  .agent-tile-label { font-size: 12px; color: var(--text-muted); }
+  .agent-tile-value { font-size: 20px; font-weight: 600; line-height: 1.25; margin-top: 1px; }
+  .agent-tile-sub { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .agent-rows { margin: 0 0 12px; border-top: 1px solid var(--border); }
+  .agent-row { --st: var(--text-muted); display: flex; align-items: flex-start; gap: 10px; padding: 10px 0 10px 12px;
+    border-bottom: 1px solid var(--border); position: relative; }
+  .agent-row::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 2px; background: var(--st); }
+  .agent-row-text { flex: 1; min-width: 0; }
+  .agent-row-title { font-weight: 600; }
+  .agent-row-sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; line-height: 1.4; }
+  .agent-pill { flex: none; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; margin-top: 1px;
+    color: var(--st); background: color-mix(in srgb, var(--st) 14%, transparent); border: 1px solid color-mix(in srgb, var(--st) 38%, transparent); }
+  .st-overdue { --st: var(--agent-bad); }
+  .st-action { --st: var(--agent-warn); }
+  .st-good { --st: var(--agent-good); }
+  .st-fyi { --st: var(--text-muted); }
+  /* LFTO's price table: today's row and the $50 target row stand out, like its widget. */
+  .agent-tr-now td { background: var(--surface2); }
+  .agent-tr-target td { background: color-mix(in srgb, var(--agent-good) 12%, transparent); color: var(--agent-good); }
+  .agent-tr-now td:first-child, .agent-tr-target td:first-child { border-radius: 6px 0 0 6px; padding-left: 8px; }
+  .agent-tr-now td:last-child, .agent-tr-target td:last-child { border-radius: 0 6px 6px 0; }
+  /* Each agent gets its own accent along the top of its card. */
+  .agent-card { --agent-accent: var(--border); border-top: 3px solid var(--agent-accent); }
+  .agent-card[data-agent="corazon"] { --agent-accent: #e8b04f; }
+  .agent-card[data-agent="morning-brief"] { --agent-accent: #8ab4f8; }
+  .agent-card[data-agent="lfto"] { --agent-accent: #6cc070; }
+  .agent-card[data-agent="card-hunter"] { --agent-accent: #b39ddb; }
+  .agent-card .digest-card-title, .agent-card .digest-card-label { color: var(--agent-accent); }
+  html.light .agent-card[data-agent="corazon"] { --agent-accent: #c98a1e; }
+  html.light .agent-card[data-agent="morning-brief"] { --agent-accent: #2f6fd6; }
+  html.light .agent-card[data-agent="lfto"] { --agent-accent: #2e8b3e; }
+  html.light .agent-card[data-agent="card-hunter"] { --agent-accent: #7e57c2; }
+  .agents-grid .agent-card:not(.agent-wide) .agent-table { font-size: 13px; }
+  .agents-grid .agent-card:not(.agent-wide) .agent-table th, .agents-grid .agent-card:not(.agent-wide) .agent-table td { padding-right: 8px; }
+  /* On wide screens the top-row cards show more before "Show more" (the digest's rows, LFTO's price table). */
+  @media (min-width: 1100px) { .agents-grid .agent-card:not(.agent-wide) .agent-body { max-height: 640px; } }
   .agent-table-wrap { overflow-x: auto; margin: 0 0 10px; }
   .agent-table { border-collapse: collapse; font-size: 13.5px; width: 100%; }
   .agent-table th, .agent-table td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; }
@@ -14363,7 +14403,7 @@ onAuthStateChanged(auth, async user => {
         while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(cells(lines[i++]));
         out.push('<div class="agent-table-wrap"><table class="agent-table"><thead><tr>' +
           head.map((h) => '<th>' + inline(h) + '</th>').join('') + '</tr></thead><tbody>' +
-          rows.map((r) => '<tr>' + r.map((c, col) => {
+          rows.map((r) => '<tr' + (/\(now\)$/.test(r[0]) ? ' class="agent-tr-now"' : /\(target\)$/.test(r[0]) ? ' class="agent-tr-target"' : '') + '>' + r.map((c, col) => {
             const x = cell(c, col);
             return '<td' + (x.cls ? ' class="' + x.cls + '"' : '') + '>' + x.html + '</td>';
           }).join('') + '</tr>').join('') +
@@ -14386,12 +14426,37 @@ onAuthStateChanged(auth, async user => {
       const h = line.match(/^#{1,6}\s+(.*)/);
       if (h) { out.push('<div class="agent-h">' + inline(h[1]) + '</div>'); i++; continue; }
       const listRe = /^\s*([-*•]|\d+[.)])\s+/;
+      // "- **Title** [Overdue|Action|Good deal|FYI]: sentence" rows get a colored status pill.
+      const rowRe = /^\s*[-*•]\s+\*\*([^*]+?)\*\*\s*\[(Overdue|Action|Good deal|FYI)\]:?\s*(.*)$/i;
+      if (rowRe.test(line)) {
+        const rows = [];
+        while (i < lines.length && rowRe.test(lines[i])) {
+          const r = lines[i++].match(rowRe);
+          const st = r[2].toLowerCase();
+          const cls = st === 'overdue' ? 'st-overdue' : st === 'action' ? 'st-action' : st === 'fyi' ? 'st-fyi' : 'st-good';
+          rows.push('<div class="agent-row ' + cls + '"><div class="agent-row-text"><div class="agent-row-title">' + inline(r[1]) +
+            '</div>' + (r[3] ? '<div class="agent-row-sub">' + inline(r[3]) + '</div>' : '') + '</div><span class="agent-pill">' + esc(r[2]) + '</span></div>');
+        }
+        out.push('<div class="agent-rows">' + rows.join('') + '</div>');
+        continue;
+      }
       // A bullet list of short "**Label:** value" lines is a card's fields: label/value rows.
       const fieldRe = /^\s*[-*•]\s+\*\*([^*]+?):?\*\*:?\s+(.+)$/;
       if (fieldRe.test(line)) {
         let j = i;
         const rows = [];
         while (j < lines.length && fieldRe.test(lines[j])) { const f = lines[j++].match(fieldRe); rows.push(f); }
+        // Fields written "value · note" (Corazon Butler's four tiles) are drawn as tiles.
+        if (rows.length >= 2 && rows.filter((f) => / · /.test(f[2])).length >= Math.max(2, rows.length - 1) && rows.every((f) => f[2].length <= 60)) {
+          out.push('<div class="agent-tiles">' + rows.map((f) => {
+            const k = f[2].indexOf(' · ');
+            const val = k < 0 ? f[2] : f[2].slice(0, k), sub = k < 0 ? '' : f[2].slice(k + 3);
+            return '<div class="agent-tile"><div class="agent-tile-label">' + inline(f[1]) + '</div><div class="agent-tile-value">' + inline(val) +
+              '</div><div class="agent-tile-sub">' + (sub ? inline(sub) : '&nbsp;') + '</div></div>';
+          }).join('') + '</div>');
+          i = j;
+          continue;
+        }
         if (rows.length >= 2 && rows.every((f) => f[2].length <= 60) && !(j < lines.length && /^\s{2,}\S/.test(lines[j]))) {
           out.push('<div class="agent-fields">' + rows.map((f) =>
             '<span class="agent-field-label">' + inline(f[1]) + '</span><span class="agent-field-value">' + inline(f[2]) + '</span>').join('') + '</div>');
