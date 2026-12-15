@@ -36,6 +36,16 @@ It keeps the last good copy for when the phone is offline, and ignores a
 download that doesn't compile. Tapping the widget runs the same setup menu as
 before. Sign-in is shared through the Keychain, so nothing needs to be redone.
 
+## When it refreshes
+
+Agent widgets (Morning Brief, Corazon Butler, Card Hunter, LFTO) ask iOS to
+refresh 8 and 30 minutes after each Agents tab sync: 7:02, 9:02 AM, 12:02,
+2:02, 3:02 and 6:02 PM Pacific. After the evening sync they rest until the
+next morning. Personal and Work refresh every 15 minutes from 6 AM to 11 PM
+and hourly overnight. iOS treats these times as "no sooner than", so a refresh
+can come a little later. If the sync's schedule changes, update
+`SYNC_TIMES_PT` at the top of `focus-widget.js`.
+
 ## How it works
 
 - The script swaps the connector link's Firebase refresh token for a short-lived sign-in at
