@@ -3269,13 +3269,14 @@
   .agent-table thead th { border-bottom: 1px solid var(--border); }
   .agent-table th { white-space: nowrap; font-weight: 600; font-size: 12.5px; color: var(--text-muted); }
   .agent-table td:not(:first-child) { white-space: nowrap; }
+  .agent-table td:first-child { min-width: 110px; }
   @media (max-width: 600px) {
     .agent-table { font-size: 12.5px; }
     .agent-table th, .agent-table td { padding-right: 8px; }
     .agent-table th { font-size: 11.5px; }
     .agent-table td:first-child { min-width: 0; }
+    .agent-table td:first-child .agent-cell-sub { overflow-wrap: anywhere; }
   }
-  .agent-table td:first-child { min-width: 110px; }
   .agent-table td.agent-lead { font-weight: 600; white-space: nowrap; }
   .agent-cell-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
   @media (min-width: 900px) { .agent-wide { grid-column: span 2; } }
