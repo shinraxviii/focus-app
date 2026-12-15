@@ -36,7 +36,10 @@ function parseView(param) {
   const p = String(param || '').trim().toLowerCase();
   if (!p || p === 'personal') return { kind: 'tasks', list: 'personal' };
   if (p === 'work') return { kind: 'tasks', list: 'work' };
-  return { kind: 'agent', key: p === 'corazon butler' ? 'corazon' : p };
+  // "Morning Brief", "card hunter", "LFTO equity" and "Corazon Butler" all work.
+  const key = p.replace(/[\s_]+/g, '-');
+  const alias = { 'corazon-butler': 'corazon', 'lfto-equity': 'lfto' };
+  return { kind: 'agent', key: alias[key] || key };
 }
 
 // The t= value of a connector link, or the token itself if that was pasted.
