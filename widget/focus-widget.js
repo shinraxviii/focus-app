@@ -19,6 +19,11 @@
 const FOCUS_URL = 'https://shinraxviii.github.io/focus-app/'; // tapping a task widget opens this
 const DUET_URL = 'shortcuts://run-shortcut?name=' + encodeURIComponent('Open Duet');
 const REFRESH_MINUTES = 15; // iOS treats this as "no sooner than"
+// When the Agents tab sync runs (Pacific time). Agent widgets refresh shortly
+// after each one instead of every 15 minutes, and rest overnight. Keep this
+// in step with the "Agents tab sync" scheduled task.
+const SYNC_TIMES_PT = [[7, 2], [9, 2], [12, 2], [14, 2], [15, 2], [18, 2]];
+const MINUTES_AFTER_SYNC = [8, 30]; // a second look in case a sync ran long
 const FIREBASE_API_KEY = 'AIzaSyDB9EPuLVQXLhVBaZwIt0kQ-4GQQZjfT2g'; // public web key, same as index.html
 const FIREBASE_PROJECT = 'focus-app-38732';
 const KEYCHAIN_KEY = 'focus-widget-refresh-token';
@@ -574,6 +579,37 @@ function drawAgent(w, family, view, data, now) {
     { failed: a && a.status === 'failed', moreWhere: 'Duet', fyiDim: true });
 }
 
+// Milliseconds to add to a UTC time to get Pacific wall-clock time.
+function ptOffsetMs(d) {
+  const p = {};
+  for (const x of new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hourCycle: 'h23',
+    year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' })
+    .formatToParts(d)) p[x.type] = x.value;
+  return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(d.getTime() / 1000) * 1000;
+}
+
+// When to ask iOS for the next refresh. Task lists: every 15 minutes from
+// 6 AM to 11 PM, hourly overnight. Agent cards: 8 and 30 minutes after each
+// sync, so nothing is spent on refreshes that can't bring anything new.
+function nextRefresh(view, now) {
+  const off = ptOffsetMs(now);
+  const pt = new Date(now.getTime() + off); // read with getUTC*
+  if (view.kind === 'tasks') {
+    const h = pt.getUTCHours();
+    return new Date(now.getTime() + (h >= 6 && h < 23 ? REFRESH_MINUTES : 60) * 60e3);
+  }
+  let best = null;
+  for (const day of [0, 1]) {
+    for (const [h, m] of SYNC_TIMES_PT) {
+      for (const after of MINUTES_AFTER_SYNC) {
+        const t = Date.UTC(pt.getUTCFullYear(), pt.getUTCMonth(), pt.getUTCDate() + day, h, m + after) - off;
+        if (t > now.getTime() + 60e3 && (best === null || t < best)) best = t;
+      }
+    }
+  }
+  return new Date(best);
+}
+
 function build(view, data, family) {
   const now = new Date();
   const w = new ListWidget();
@@ -581,7 +617,9 @@ function build(view, data, family) {
     w.backgroundColor = C.bg;
     w.setPadding(12, 14, 12, 14);
   }
-  w.refreshAfterDate = new Date(Date.now() + REFRESH_MINUTES * 60e3);
+  // Errors and offline data retry every 15 minutes; otherwise follow the syncs.
+  w.refreshAfterDate = data.error || data.stale
+    ? new Date(Date.now() + REFRESH_MINUTES * 60e3) : nextRefresh(view, now);
   if (data.error) {
     const t = w.addText(data.error);
     t.font = Font.systemFont(12);
