@@ -3279,7 +3279,21 @@
   }
   .agent-table td.agent-lead { font-weight: 600; white-space: nowrap; }
   .agent-cell-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
-  @media (min-width: 900px) { .agent-wide { grid-column: span 2; } }
+  /* Wider screens: the three summary cards side by side and the same height, Card Hunter's big table full width below.
+     Mid widths: two columns, with LFTO and Card Hunter full width. */
+  @media (min-width: 601px) and (max-width: 1099px) {
+    .agents-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .agents-grid .agent-wide, .agents-grid [data-agent="lfto"] { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1100px) {
+    .agents-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .agents-grid .agent-wide { grid-column: 1 / -1; }
+  }
+  @media (min-width: 601px) {
+    .agents-grid { align-items: stretch; }
+    .agents-grid .agent-card { display: flex; flex-direction: column; }
+    .agents-grid .agent-card .agent-foot { margin-top: auto; }
+  }
   .agent-more { align-self: flex-start; margin-top: 8px; background: none; border: 0; padding: 0;
     font: inherit; font-size: 11px; color: var(--text-muted); text-decoration: underline; cursor: pointer; }
   .agent-title-link { color: inherit; text-decoration: none; }
@@ -14687,10 +14701,10 @@ onAuthStateChanged(auth, async user => {
 // through the Focus connector's set_agent_update tool; this only reads.
 (function () {
   const AGENTS = [
+    { key: 'corazon', title: 'Corazon Butler' }, // the digest of everything, so it leads
     { key: 'morning-brief', title: 'Morning Brief' },
-    { key: 'corazon', title: 'Corazon Butler' },
-    { key: 'card-hunter', title: 'Card Hunter' },
     { key: 'lfto', title: 'LFTO Equity' },
+    { key: 'card-hunter', title: 'Card Hunter' }, // the long one, last and full width
   ];
   const grid = document.getElementById('agents-grid');
   if (!grid) return;
