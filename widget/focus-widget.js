@@ -386,6 +386,9 @@ function tiles(w, stats, perRow, compact) {
       t.backgroundColor = C.tile;
       t.cornerRadius = 8;
       t.setPadding(compact ? 4 : 5, 7, compact ? 4 : 5, 4);
+      // Fixed height: without it iOS hands the widget's spare room to the
+      // tiles and they stretch. 0 keeps the width automatic.
+      t.size = new Size(0, compact ? 48 : 54);
       const l = t.addText(st.label);
       l.font = Font.mediumSystemFont(9);
       l.textColor = C.dim;

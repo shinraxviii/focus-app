@@ -25,6 +25,17 @@ One script shows any of three views, chosen per widget:
 
 Lock Screen widgets (rectangular and inline) work the same way.
 
+## Automatic updates (recommended)
+
+Instead of pasting `focus-widget.js`, paste `focus-widget-loader.js` into a
+Scriptable script (for example "Focus Widget") and point your widgets at it.
+Each time a widget refreshes, the loader downloads the latest
+`widget/focus-widget.js` from this repo's `main` branch and runs it, so a
+change merged to `main` reaches the phone on the next refresh, with no copying.
+It keeps the last good copy for when the phone is offline, and ignores a
+download that doesn't compile. Tapping the widget runs the same setup menu as
+before. Sign-in is shared through the Keychain, so nothing needs to be redone.
+
 ## How it works
 
 - The script swaps the connector link's Firebase refresh token for a short-lived sign-in at
