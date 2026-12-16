@@ -598,12 +598,14 @@ function nextRefresh(view, now) {
     const h = pt.getUTCHours();
     return new Date(now.getTime() + (h >= 6 && h < 23 ? REFRESH_MINUTES : 60) * 60e3);
   }
-  let best = null;
+  // Also just after midnight, so "today 5:49 PM" becomes "yesterday 5:49 PM"
+  // (the label is drawn at refresh time and would otherwise wait until morning).
+  let best = Date.UTC(pt.getUTCFullYear(), pt.getUTCMonth(), pt.getUTCDate() + 1, 0, 1) - off;
   for (const day of [0, 1]) {
     for (const [h, m] of SYNC_TIMES_PT) {
       for (const after of MINUTES_AFTER_SYNC) {
         const t = Date.UTC(pt.getUTCFullYear(), pt.getUTCMonth(), pt.getUTCDate() + day, h, m + after) - off;
-        if (t > now.getTime() + 60e3 && (best === null || t < best)) best = t;
+        if (t > now.getTime() + 60e3 && t < best) best = t;
       }
     }
   }
